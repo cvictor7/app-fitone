@@ -143,15 +143,25 @@ export function escolherTreinoDeHoje(treinos: Treino[], hoje = new Date()): Trei
 // Todos os treinos de hoje: os que o personal marcou para hoje (pode ter mais de um, ex.: musculação + Hybrid)
 // + os do plano que já foram feitos hoje. Sem dia marcado no plano: um por dia, na ordem.
 // Os que faltam vêm primeiro.
-export function treinosDoDia(treinos: Treino[], hoje = new Date()): Treino[] {
+// Trocou o treino do dia (ex.: hoje era o B e fez o A): o feito ocupa o lugar e o B some da Hoje.
+// Só some o da MESMA modalidade (musculação + Hybrid no mesmo dia continuam os dois).
+// Quem quiser treinar de novo escolhe na aba Treinar.
+export function treinosDoDia(treinos: Treino[], hoje = new Date(), modalidadesFeitasHoje: string[] = []): Treino[] {
   if (treinos.length === 0) return [];
   const feitoHoje = (t: Treino) => !!t.ultimaVez && mesmoDia(t.ultimaVez, hoje);
-  const marcados = treinos.filter((t) => t.diasSemana.includes(hoje.getDay()));
+  const jaTreinou = new Set<string>([
+    ...modalidadesFeitasHoje,
+    ...treinos.filter(feitoHoje).map((t) => t.modalidade),
+  ]);
+  const marcados = treinos.filter(
+    (t) => t.diasSemana.includes(hoje.getDay()) && (feitoHoje(t) || !jaTreinou.has(t.modalidade)),
+  );
   const lista = marcados.length > 0 ? [...marcados] : [];
   for (const t of treinos) if (feitoHoje(t) && !lista.includes(t)) lista.push(t);
   if (lista.length === 0) {
     const proximo = escolherTreinoDeHoje(treinos, hoje);
-    if (proximo) lista.push(proximo);
+    // já treinou essa modalidade hoje por conta própria: não cobra outro
+    if (proximo && !jaTreinou.has(proximo.modalidade)) lista.push(proximo);
   }
   return lista.sort((a, b) => Number(feitoHoje(a)) - Number(feitoHoje(b)) || a.ordem - b.ordem);
 }
@@ -345,13 +355,16 @@ export function useDadosAluno() {
       quando: new Date(r.alcancado_em),
     }));
 
+    // o que já foi treinado hoje (do plano ou por conta própria), para não cobrar outro da mesma modalidade
+    const modalidadesHoje = sessoes.filter((s) => mesmoDia(s.data, hoje)).map((s) => String(s.modalidade));
+
     setEstado({
       carregando: false,
       erro: null,
       semInternet,
       plano,
-      treinoDeHoje: plano ? (treinosDoDia(plano.treinos, hoje)[0] ?? null) : null,
-      treinosDeHoje: plano ? treinosDoDia(plano.treinos, hoje) : [],
+      treinoDeHoje: plano ? (treinosDoDia(plano.treinos, hoje, modalidadesHoje)[0] ?? null) : null,
+      treinosDeHoje: plano ? treinosDoDia(plano.treinos, hoje, modalidadesHoje) : [],
       semana,
       treinosNaSemana: semana.reduce((t, d) => t + d.feitos.length, 0),
       sequencia: sequenciaDeSemanas(sessoes.map((s) => s.data)),

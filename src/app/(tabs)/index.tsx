@@ -32,6 +32,8 @@ export default function Hoje() {
   const { perfil } = useSessao();
   const dados = useDadosAluno();
   const pendentes = usePendentes();
+  // feitos hoje fora do plano (registro livre, GPS, timer sem treino do plano)
+  const avulsosHoje = dados.feitosHoje.filter((f) => !f.treinoId || !dados.treinosDeHoje.some((t) => t.id === f.treinoId));
   // quando um treino guardado sobe, atualiza a tela (aparece como feito)
   const antes = useRef(pendentes);
   useEffect(() => {
@@ -110,9 +112,14 @@ export default function Hoje() {
             <Texto variante="legenda">{dados.erro}</Texto>
             <Botao titulo="Tentar de novo" tipo="secundario" onPress={dados.recarregar} />
           </View>
-        ) : dados.treinosDeHoje.length > 0 ? (
+        ) : dados.treinosDeHoje.length > 0 || (dados.plano && avulsosHoje.length > 0) ? (
           // Pode ter mais de um treino no dia (ex.: musculação + Hybrid). Os que faltam vêm primeiro.
           <View style={{ gap: Espaco.md }}>
+            {/* treinos feitos hoje por conta própria (fora do plano) também aparecem como feitos */}
+            {avulsosHoje.map((f) => {
+              const nome = infoModalidade(f.modalidade).nome;
+              return <CardFeitoHoje key={f.id} sessaoId={f.id} letra={nome.toUpperCase()} nome={nome} />;
+            })}
             {dados.treinosDeHoje.map((t, idx) => {
               const feito = dados.feitosHoje.find((f) => f.treinoId === t.id);
               if (feito) return <CardFeitoHoje key={t.id} sessaoId={feito.id} letra={t.rotulo} nome={t.nome} />;
