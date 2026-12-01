@@ -58,6 +58,14 @@
           "cameraPermission": "O Fit One usa a câmera para ler o QR de check-in da academia e para fotos que você escolher publicar.",
           "recordAudioAndroid": false
         }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "O App Fit One usa suas fotos para montar a imagem do treino.",
+          "savePhotosPermission": "O App Fit One salva a imagem do seu treino na galeria.",
+          "isAccessMediaLocationEnabled": false
+        }
       ]
     ],
     "experiments": {

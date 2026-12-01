@@ -18,10 +18,13 @@ export type ResumoSessao = {
   concluidaEm: Date;
   recordes: { exercicio: string; valorKg: number }[];
   melhorSerie: { exercicio: string; kg: number; reps: number } | null; // maior carga do treino
+  exercicios: { nome: string; kg: number; reps: number; tempoS: number }[]; // melhor série de cada um, na ordem feita
+  distanciaM: number | null; // GPS
+  parciaisKm: number[]; // GPS: segundos de cada km
 };
 
 export async function buscarResumo(id: string): Promise<ResumoSessao | null> {
-  const [rs, rr, rc] = await Promise.all([
+  const [rs, rr, rc, rp] = await Promise.all([
     supabase
       .from('sessoes')
       .select('id, modalidade, duracao_s, volume_kg, sensacao, observacao, concluida_em, treino:treinos(letra, nome, rotulo, modalidade)')
@@ -32,8 +35,26 @@ export async function buscarResumo(id: string): Promise<ResumoSessao | null> {
       .select('valor, exercicio:exercicios(nome), serie:series!inner(sessao_id)')
       .eq('serie.sessao_id', id)
       .eq('tipo', 'carga_max'),
-    supabase.from('series').select('carga_kg, reps, exercicio:exercicios(nome)').eq('sessao_id', id),
+    supabase
+      .from('series')
+      .select('carga_kg, reps, tempo_s, exercicio_id, feita_em, exercicio:exercicios(nome)')
+      .eq('sessao_id', id)
+      .order('feita_em', { ascending: true }),
+    supabase.from('percursos').select('distancia_m, parciais').eq('sessao_id', id).maybeSingle(),
   ]);
+  // melhor série de cada exercício (maior carga; empate: mais repetições), na ordem em que foi feito
+  const porExercicio = new Map<string, { nome: string; kg: number; reps: number; tempoS: number }>();
+  for (const x of (rc.data ?? []) as any[]) {
+    const kg = Number(x.carga_kg ?? 0);
+    const reps = Number(x.reps ?? 0);
+    const tempoS = Number(x.tempo_s ?? 0);
+    const atual = porExercicio.get(x.exercicio_id);
+    if (!atual) porExercicio.set(x.exercicio_id, { nome: x.exercicio?.nome ?? '', kg, reps, tempoS });
+    else if (kg > atual.kg || (kg === atual.kg && (reps > atual.reps || tempoS > atual.tempoS))) {
+      porExercicio.set(x.exercicio_id, { ...atual, kg, reps, tempoS });
+    }
+  }
+  const percurso = rp.data as any;
   let melhorSerie: ResumoSessao['melhorSerie'] = null;
   for (const x of (rc.data ?? []) as any[]) {
     const kg = Number(x.carga_kg ?? 0);
@@ -58,6 +79,9 @@ export async function buscarResumo(id: string): Promise<ResumoSessao | null> {
     concluidaEm: new Date(s.concluida_em),
     recordes: ((rr.data ?? []) as any[]).map((r) => ({ exercicio: r.exercicio?.nome ?? '', valorKg: Number(r.valor) })),
     melhorSerie,
+    exercicios: [...porExercicio.values()],
+    distanciaM: percurso ? Number(percurso.distancia_m) : null,
+    parciaisKm: percurso && Array.isArray(percurso.parciais) ? percurso.parciais.map((p: any) => Number(p.s ?? 0)) : [],
   };
 }
 
