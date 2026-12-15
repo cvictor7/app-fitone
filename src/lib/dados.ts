@@ -101,14 +101,14 @@ export function resumoTreino(t: Treino, nomeModalidade: string) {
 // Para onde vai o "Começar": musculação abre o modo treino; o resto abre o registro com o treino preenchido
 export function rotaComecar(t: Treino) {
   if (t.modalidade === 'musculacao') return `/sessao/${t.id}`;
-  if (t.modalidade === 'cross' || t.modalidade === 'hybrid') return `/timer/${t.modalidade}?treino=${t.id}`;
+  if (t.modalidade === 'cross' || t.modalidade === 'hybrid') return `/blocos?treino=${t.id}&modalidade=${t.modalidade}`;
   if (t.modalidade === 'corrida' || t.modalidade === 'caminhada' || t.modalidade === 'bike') return `/gps/${t.modalidade}?treino=${t.id}`;
   return `/registro/${t.modalidade}?treino=${t.id}`;
 }
 
 // Por conta própria: Cross e Hybrid abrem o timer; Corrida e Bike, o GPS; o resto, o registro rápido
 export function rotaPorContaPropria(m: string) {
-  if (m === 'cross' || m === 'hybrid') return `/timer/${m}`;
+  if (m === 'cross' || m === 'hybrid') return `/blocos?modalidade=${m}`;
   if (m === 'corrida' || m === 'caminhada' || m === 'bike') return `/gps/${m}`;
   return `/registro/${m}`;
 }
@@ -302,7 +302,7 @@ export function useDadosAluno() {
           descricao: t.descricao ?? null,
           duracaoMin: t.duracao_min ?? null,
           distanciaKm: t.distancia_km === null || t.distancia_km === undefined ? null : Number(t.distancia_km),
-          timer: t.timer?.estacoes?.length ? (t.timer as TimerPrescrito) : null,
+          timer: t.timer?.estacoes?.length || t.timer?.blocos?.length ? (t.timer as TimerPrescrito) : null,
           ordem: t.ordem,
           diasSemana: t.dias_semana ?? [],
           ultimaVez: sessoes.find((s) => s.treinoId === t.id)?.data ?? null,

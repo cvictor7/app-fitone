@@ -7,7 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BarraTopo } from '@/components/barra-topo';
 import { Botao } from '@/components/botao';
 import { Campo } from '@/components/campo';
-import { EditorEstacoes } from '@/components/editor-estacoes';
+import { EditorBlocos } from '@/components/editor-blocos';
+import { deEstacoes } from '@/lib/blocos';
 import { EscolherExercicio } from '@/components/escolher-exercicio';
 import { Texto } from '@/components/texto';
 import { Cores, Espaco, Fontes, ListaModalidades, Modalidades, Raio } from '@/constants/theme';
@@ -404,101 +405,19 @@ export function EditorPlano({ id, aluno, modo }: Props) {
 
               {treino.modalidade === 'hybrid' || treino.modalidade === 'cross' ? (
                 <View style={estilos.blocoEstacoes}>
-                  <Texto variante="rotulo">TREINO DE ESTAÇÕES (OPCIONAL)</Texto>
+                  <Texto variante="rotulo">TREINO EM BLOCOS</Texto>
                   <Texto variante="legenda">
-                    Monte as estações: o {ehAluno ? 'timer' : 'aluno'} já abre com elas. Ex.: Corrida 200 m → Wall ball 30 → Corrida 200 m → Trenó 20 m.
+                    Escreva como no quadro: Aquecimento, EMOM, AMRAP, Por tempo... O {ehAluno ? 'app' : 'aluno'} abre bloco por bloco com o relógio certo. Dá para colar o texto do WhatsApp.
                   </Texto>
-                  <View style={{ flexDirection: 'row', gap: Espaco.sm }}>
-                    {(['prova', 'janela'] as const).map((m) => {
-                      const on = (treino.timer?.modo ?? 'prova') === m;
-                      return (
-                        <Pressable
-                          key={m}
-                          onPress={() =>
-                            mudar((p) => {
-                              const atual = p.treinos[aba].timer ?? { modo: 'prova', estacoes: [], voltas: 1, janelaS: 60 };
-                              p.treinos[aba].timer = { ...atual, modo: m };
-                            })
-                          }
-                          style={[estilos.dia, { paddingHorizontal: 14, width: 'auto' }, on && estilos.diaOn]}>
-                          <Texto variante="legenda" cor={on ? Cores.preto : Cores.textoSecundario} style={{ fontFamily: Fontes.textoSemi }}>
-                            {m === 'prova' ? 'Por tempo' : 'Na janela'}
-                          </Texto>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                  <EditorEstacoes
-                    titulo="ANTES DO BLOCO (1 VEZ)"
-                    extra
-                    estacoes={treino.timer?.antes ?? []}
+                  <EditorBlocos
+                    blocos={treino.timer?.blocos ?? (treino.timer?.estacoes?.length ? deEstacoes(treino.timer) : [])}
                     cor={Modalidades[treino.modalidade].cor}
-                    aoMudar={(antes) =>
+                    aoMudar={(blocos) =>
                       mudar((p) => {
-                        const atual = p.treinos[aba].timer ?? { modo: 'prova', estacoes: [], voltas: 1, janelaS: 60 };
-                        p.treinos[aba].timer = { ...atual, antes };
+                        p.treinos[aba].timer = { blocos, modo: 'prova', estacoes: [], voltas: 1, janelaS: 60 };
                       })
                     }
                   />
-                  <EditorEstacoes
-                    titulo={(treino.timer?.voltas ?? 1) > 1 ? `BLOCO QUE REPETE × ${treino.timer?.voltas}` : 'BLOCO DE ESTAÇÕES'}
-                    estacoes={treino.timer?.estacoes ?? []}
-                    cor={Modalidades[treino.modalidade].cor}
-                    aoMudar={(estacoes) =>
-                      mudar((p) => {
-                        const atual = p.treinos[aba].timer ?? { modo: 'prova', estacoes: [], voltas: 1, janelaS: 60 };
-                        p.treinos[aba].timer = { ...atual, estacoes };
-                      })
-                    }
-                  />
-                  <EditorEstacoes
-                    titulo="DEPOIS DO BLOCO (1 VEZ)"
-                    extra
-                    estacoes={treino.timer?.depois ?? []}
-                    cor={Modalidades[treino.modalidade].cor}
-                    aoMudar={(depois) =>
-                      mudar((p) => {
-                        const atual = p.treinos[aba].timer ?? { modo: 'prova', estacoes: [], voltas: 1, janelaS: 60 };
-                        p.treinos[aba].timer = { ...atual, depois };
-                      })
-                    }
-                  />
-                  {treino.timer?.estacoes.length ? (
-                    <View style={{ flexDirection: 'row', gap: Espaco.sm }}>
-                      <View style={{ flex: 1, gap: 4 }}>
-                        <Texto variante="rotulo">VOLTAS DO BLOCO</Texto>
-                        <Campo
-                          value={treino.timer.voltas ? String(treino.timer.voltas) : ''}
-                          onChangeText={(t) => mudar((p) => void (p.treinos[aba].timer!.voltas = Math.min(20, Number(t.replace(/\D/g, '')) || 0)))}
-                          keyboardType="number-pad"
-                          style={{ minHeight: 50, fontSize: 16 }}
-                        />
-                      </View>
-                      {treino.timer.modo !== 'janela' ? (
-                        <View style={{ flex: 1, gap: 4 }}>
-                          <Texto variante="rotulo">LIMITE (MIN)</Texto>
-                          <Campo
-                            value={treino.timer.limiteMin ? String(treino.timer.limiteMin) : ''}
-                            onChangeText={(t) => mudar((p) => void (p.treinos[aba].timer!.limiteMin = Math.min(180, Number(t.replace(/\D/g, '')) || 0)))}
-                            keyboardType="number-pad"
-                            placeholder="sem"
-                            style={{ minHeight: 50, fontSize: 16 }}
-                          />
-                        </View>
-                      ) : null}
-                      {treino.timer.modo === 'janela' ? (
-                        <View style={{ flex: 1, gap: 4 }}>
-                          <Texto variante="rotulo">SEGUNDOS POR ESTAÇÃO</Texto>
-                          <Campo
-                            value={treino.timer.janelaS ? String(treino.timer.janelaS) : ''}
-                            onChangeText={(t) => mudar((p) => void (p.treinos[aba].timer!.janelaS = Math.min(600, Number(t.replace(/\D/g, '')) || 0)))}
-                            keyboardType="number-pad"
-                            style={{ minHeight: 50, fontSize: 16 }}
-                          />
-                        </View>
-                      ) : null}
-                    </View>
-                  ) : null}
                 </View>
               ) : null}
             </View>

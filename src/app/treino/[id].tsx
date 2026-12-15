@@ -8,6 +8,7 @@ import { useSessao } from '@/lib/sessao';
 import { Botao } from '@/components/botao';
 import { Texto } from '@/components/texto';
 import { Cores, Espaco, Raio } from '@/constants/theme';
+import { blocosParaTexto, deEstacoes } from '@/lib/blocos';
 import { resumoTreino, rotaComecar, textoKg, textoQuando, textoReps, useDadosAluno } from '@/lib/dados';
 import { infoModalidade } from '@/constants/theme';
 
@@ -43,6 +44,7 @@ export default function PreviaTreino() {
   const totalSeries = treino.exercicios.reduce((t, e) => t + e.series, 0);
   const info = infoModalidade(treino.modalidade);
   const ehMusculacao = treino.modalidade === 'musculacao';
+  const blocosDoTreino = treino.timer?.blocos?.length ? treino.timer.blocos : treino.timer?.estacoes?.length ? deEstacoes(treino.timer) : [];
 
   return (
     <SafeAreaView style={estilos.tela} edges={['top', 'bottom']}>
@@ -79,7 +81,14 @@ export default function PreviaTreino() {
             <Texto variante="rotulo" cor={info.cor}>
               O QUE FAZER
             </Texto>
-            <Texto variante="corpo">{treino.descricao || 'Sem descrição.'}</Texto>
+            {treino.descricao ? <Texto variante="corpo">{treino.descricao}</Texto> : null}
+            {blocosDoTreino.length ? (
+              <Texto variante="corpo" style={{ lineHeight: 24 }}>
+                {blocosParaTexto(blocosDoTreino)}
+              </Texto>
+            ) : !treino.descricao ? (
+              <Texto variante="corpo">Sem descrição.</Texto>
+            ) : null}
           </View>
         ) : null}
 

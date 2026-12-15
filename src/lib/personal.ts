@@ -1,3 +1,4 @@
+import { limparBlocos } from '@/lib/blocos';
 import type { TimerPrescrito } from '@/lib/timer';
 import { File } from 'expo-file-system';
 
@@ -182,7 +183,7 @@ export async function carregarPlano(id: string, gymId: string): Promise<PlanoEdi
         descricao: t.descricao ?? '',
         duracaoMin: t.duracao_min ? String(t.duracao_min) : '',
         distanciaKm: t.distancia_km ? String(Number(t.distancia_km)).replace('.', ',') : '',
-        timer: t.timer?.estacoes?.length ? (t.timer as TimerPrescrito) : null,
+        timer: t.timer?.estacoes?.length || t.timer?.blocos?.length ? (t.timer as TimerPrescrito) : null,
         diasSemana: t.dias_semana ?? [],
         exercicios: (t.treino_exercicios ?? [])
           .sort((a: any, b: any) => a.ordem - b.ordem)
@@ -209,7 +210,7 @@ export function validarPlano(p: PlanoEditavel): string | null {
   if (p.treinos.length === 0) return 'O plano precisa de pelo menos um treino.';
   for (const t of p.treinos) {
     if (!t.nome.trim()) return `Dê um nome para o treino ${t.letra}.`;
-    if (t.modalidade !== 'musculacao' && !t.descricao.trim() && !num(t.duracaoMin) && !t.timer?.estacoes.length)
+    if (t.modalidade !== 'musculacao' && !t.descricao.trim() && !num(t.duracaoMin) && !t.timer?.estacoes.length && !t.timer?.blocos?.length)
       return `${t.nome}: escreva o que fazer ou a duração.`;
     if (t.modalidade !== 'musculacao') continue;
     for (const e of t.exercicios) {
@@ -282,7 +283,9 @@ export async function salvarPlano(p: PlanoEditavel, gymId: string, personalId: s
       duracao_min: t.modalidade === 'musculacao' ? null : num(t.duracaoMin),
       distancia_km: t.modalidade === 'corrida' || t.modalidade === 'caminhada' || t.modalidade === 'bike' ? num(t.distanciaKm) : null,
       timer:
-        (t.modalidade === 'hybrid' || t.modalidade === 'cross') && t.timer?.estacoes.length
+        (t.modalidade === 'hybrid' || t.modalidade === 'cross') && t.timer?.blocos?.length
+          ? { blocos: limparBlocos(t.timer.blocos), modo: 'prova' as const, estacoes: [], voltas: 1, janelaS: 60 }
+          : (t.modalidade === 'hybrid' || t.modalidade === 'cross') && t.timer?.estacoes.length
           ? {
               ...t.timer,
               estacoes: t.timer.estacoes.filter((e) => e.nome.trim()),

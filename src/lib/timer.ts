@@ -1,3 +1,5 @@
+import type { Bloco } from '@/lib/blocos';
+
 // Contas dos timers de Cross e Hybrid. Tudo é calculado a partir do tempo decorrido
 // (relógio do celular), então continua certo mesmo se o app ficar em segundo plano.
 
@@ -107,6 +109,7 @@ export function sequencia(c: ConfigTimer): (Estacao & { volta: number })[] {
 
 // Montagem de estações guardada no treino do plano (personal prescreve)
 export type TimerPrescrito = {
+  blocos?: Bloco[]; // jeito novo (dez/2026): treino em blocos. Quando tem, vale ele.
   modo: 'prova' | 'janela';
   estacoes: Estacao[];
   voltas: number;
