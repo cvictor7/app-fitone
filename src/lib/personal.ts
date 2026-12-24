@@ -1,8 +1,8 @@
 import { limparBlocos } from '@/lib/blocos';
 import type { TimerPrescrito } from '@/lib/timer';
-import { File } from 'expo-file-system';
 
 import type { Modalidade } from '@/constants/theme';
+import { lerBytes } from '@/lib/bytes';
 import { supabase } from '@/lib/supabase';
 
 // Consultas e gravações do lado do personal.
@@ -422,7 +422,7 @@ export async function salvarInstrucoes(gymId: string, exercicioId: string, perso
 export async function enviarVideo(gymId: string, exercicioId: string, personalId: string, uri: string, mime = 'video/mp4') {
   const extensao = mime.includes('quicktime') ? 'mov' : 'mp4';
   const caminho = `${gymId}/${exercicioId}-${Date.now()}.${extensao}`;
-  const bytes = await new File(uri).arrayBuffer();
+  const bytes = await lerBytes(uri);
   if (bytes.byteLength > 45 * 1024 * 1024) throw new Error('Vídeo grande demais (máx. 45 MB). Grave mais curto.');
 
   const { data: anterior } = await supabase

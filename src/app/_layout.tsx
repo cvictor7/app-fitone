@@ -3,13 +3,19 @@ import { DarkTheme, Stack, ThemeProvider, router, useSegments } from 'expo-route
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { View } from 'react-native';
 
+import { AlertaWebHost, instalarAlertaWeb } from '@/components/alerta-web';
+import { InstalarApp } from '@/components/instalar-app';
 import { ArquivosDeFonte, Cores } from '@/constants/theme';
 import { useSincronizarFila } from '@/lib/fila-envio';
 import { ProvedorSessao, useSessao } from '@/lib/sessao';
 
 // Segura a tela de abertura (logo) até as fontes e o login carregarem
 SplashScreen.preventAutoHideAsync();
+
+// versão web: o Alert do React Native não funciona no navegador; troca por uma caixinha própria
+instalarAlertaWeb();
 
 const TemaFitOne = {
   ...DarkTheme,
@@ -31,7 +37,11 @@ export default function RootLayout() {
     <ThemeProvider value={TemaFitOne}>
       <StatusBar style="light" />
       <ProvedorSessao>
-        <Navegacao />
+        <View style={{ flex: 1 }}>
+          <Navegacao />
+          <InstalarApp />
+          <AlertaWebHost />
+        </View>
       </ProvedorSessao>
     </ThemeProvider>
   );

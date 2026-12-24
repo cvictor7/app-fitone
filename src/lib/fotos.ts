@@ -1,7 +1,7 @@
-import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
+import { lerBytes } from '@/lib/bytes';
 import { supabase } from '@/lib/supabase';
 
 // Foto na publicação. Bucket PRIVADO: só quem é da Fit One vê, por link temporário (1 h).
@@ -38,7 +38,7 @@ export const caminhoFoto = (gymId: string, autorId: string, publicacaoId: string
 /** Sobe a foto e liga na publicação. */
 export async function enviarFotoPublicacao(gymId: string, autorId: string, publicacaoId: string, uri: string) {
   const caminho = caminhoFoto(gymId, autorId, publicacaoId);
-  const bytes = await new File(uri).arrayBuffer();
+  const bytes = await lerBytes(uri);
   if (bytes.byteLength > 3 * 1024 * 1024) throw new Error('Foto grande demais.');
   const up = await supabase.storage.from(BUCKET).upload(caminho, bytes, { contentType: 'image/jpeg', upsert: true });
   if (up.error) throw new Error(up.error.message);

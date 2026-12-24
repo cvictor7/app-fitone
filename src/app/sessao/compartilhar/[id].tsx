@@ -1,11 +1,7 @@
-import { ImageFormat, Skia } from '@shopify/react-native-skia';
-import { cacheDirectory, EncodingType, writeAsStringAsync } from 'expo-file-system/legacy';
 import * as Haptics from 'expo-haptics';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
-import * as MediaLibrary from 'expo-media-library/legacy';
 import { useLocalSearchParams } from 'expo-router';
-import * as Sharing from 'expo-sharing';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
@@ -14,6 +10,7 @@ import {
   Image,
   type LayoutChangeEvent,
   PanResponder,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -35,6 +32,7 @@ import {
 } from '@/components/selo-treino';
 import { Texto } from '@/components/texto';
 import { Cores, Espaco, Fontes, Raio } from '@/constants/theme';
+import { comporFotoComSelo, compartilharImagem, salvarImagem } from '@/lib/imagem-treino';
 import { buscarResumo, type ResumoSessao } from '@/lib/sessao-resumo';
 
 // Compartilhar o treino (estilo "criar sticker" dos apps de treino):
@@ -45,6 +43,8 @@ import { buscarResumo, type ResumoSessao } from '@/lib/sessao-resumo';
 // Modelos: Números, Faixa, Lista (melhor série de cada exercício / estações / km) e Só a marca.
 
 type Tipo = 'adesivo' | 'foto';
+// no navegador não existe arquivo temporário: a imagem vem como data-uri
+const RESULTADO = Platform.OS === 'web' ? 'data-uri' : 'tmpfile';
 const MIN = 0.35;
 const MAX = 1.6;
 
@@ -163,26 +163,17 @@ export default function Compartilhar() {
     const s = atual.current.s * base;
     const sw = Math.round(selo.w * s * k);
     const sh = Math.round(selo.h * s * k);
-    const seloUri = await captureRef(alvoSelo as any, { format: 'png', quality: 1, result: 'tmpfile', width: sw, height: sh });
-
-    const [dadosFoto, dadosSelo] = await Promise.all([Skia.Data.fromURI(f.uri), Skia.Data.fromURI(seloUri)]);
-    const imgFoto = Skia.Image.MakeImageFromEncoded(dadosFoto);
-    const imgSelo = Skia.Image.MakeImageFromEncoded(dadosSelo);
-    const superficie = Skia.Surface.Make(f.w, f.h);
-    if (!imgFoto || !imgSelo || !superficie) throw new Error('Foto grande demais para este celular. Tente outra.');
-
-    const tela = superficie.getCanvas();
-    const pincel = Skia.Paint();
-    tela.drawImageRect(imgFoto, Skia.XYWHRect(0, 0, imgFoto.width(), imgFoto.height()), Skia.XYWHRect(0, 0, f.w, f.h), pincel);
-    const cx = (largura / 2 + atual.current.x) * k;
-    const cy = (altura / 2 + atual.current.y) * k;
-    tela.drawImageRect(imgSelo, Skia.XYWHRect(0, 0, imgSelo.width(), imgSelo.height()), Skia.XYWHRect(cx - sw / 2, cy - sh / 2, sw, sh), pincel);
-    superficie.flush();
-
-    const base64 = superficie.makeImageSnapshot().encodeToBase64(ImageFormat.JPEG, 95);
-    const destino = `${cacheDirectory}fitone-treino-${Date.now()}.jpg`;
-    await writeAsStringAsync(destino, base64, { encoding: EncodingType.Base64 });
-    return destino;
+    const seloUri = await captureRef(alvoSelo as any, { format: 'png', quality: 1, result: RESULTADO, width: sw, height: sh });
+    return comporFotoComSelo({
+      fotoUri: f.uri,
+      fotoW: f.w,
+      fotoH: f.h,
+      seloUri,
+      cx: (largura / 2 + atual.current.x) * k,
+      cy: (altura / 2 + atual.current.y) * k,
+      sw,
+      sh,
+    });
   }
 
   async function gerarImagem(): Promise<{ uri: string; jpg: boolean }> {
@@ -192,7 +183,7 @@ export default function Compartilhar() {
     const uri = await captureRef(alvoSelo as any, {
       format: 'png',
       quality: 1,
-      result: 'tmpfile',
+      result: RESULTADO,
       width: w,
       height: Math.round((w * selo.h) / Math.max(1, selo.w)),
     });
@@ -204,11 +195,7 @@ export default function Compartilhar() {
     setGerando('compartilhar');
     try {
       const { uri, jpg } = await gerarImagem();
-      await Sharing.shareAsync(uri, {
-        mimeType: jpg ? 'image/jpeg' : 'image/png',
-        dialogTitle: 'Compartilhar treino',
-        UTI: jpg ? 'public.jpeg' : 'public.png',
-      });
+      await compartilharImagem(uri, jpg);
     } catch (e: any) {
       Alert.alert('Não deu para gerar a imagem', String(e?.message ?? e));
     } finally {
@@ -220,13 +207,13 @@ export default function Compartilhar() {
     if (tipo === 'foto' && !foto) return escolherFoto();
     setGerando('salvar');
     try {
-      const p = await MediaLibrary.requestPermissionsAsync(true);
-      if (!p.granted) {
+      const { uri } = await gerarImagem();
+      const r = await salvarImagem(uri);
+      if (r === 'sem-permissao') {
         Alert.alert('Sem permissão', 'Libere a galeria nos Ajustes do celular para salvar a imagem.');
         return;
       }
-      const { uri } = await gerarImagem();
-      await MediaLibrary.saveToLibraryAsync(uri);
+      if (r === 'menu') return; // navegador: o menu do celular tem "Salvar imagem"
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       Alert.alert('Salvo na galeria', comFoto ? 'A imagem está nas suas fotos.' : 'O adesivo está nas suas fotos, com fundo transparente.');
     } catch (e: any) {

@@ -7,7 +7,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { BotaoVoz } from '@/components/botao-voz';
 import { falar } from '@/lib/voz';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BarraTopo } from '@/components/barra-topo';
@@ -384,6 +384,11 @@ export default function TelaGps() {
   return (
     <SafeAreaView style={estilos.tela} edges={['top', 'bottom']}>
       <BarraTopo titulo={`${info.nome} com GPS`} direita={<BotaoVoz />} />
+      {Platform.OS === 'web' ? (
+        <Texto variante="legenda" style={{ textAlign: 'center', paddingHorizontal: Espaco.lg, paddingBottom: Espaco.xs }}>
+          Na versão web o GPS só grava com a tela ligada e o app aberto. A tela fica acesa sozinha durante a atividade.
+        </Texto>
+      ) : null}
       <MapaPercurso
         trechos={rodando ? coordTrechos : aqui ? [[aqui]] : []}
         seguir
