@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { TimerPrescrito } from '@/lib/timer';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import type { Modalidade } from '@/constants/theme';
 import { useSessao } from '@/lib/sessao';
@@ -214,72 +214,9 @@ const VAZIO: Estado = {
   semInternet: false,
 };
 
-export function useDadosAluno() {
-  const { sessao } = useSessao();
-  const [estado, setEstado] = useState<Estado>(VAZIO);
 
-  const carregar = useCallback(async () => {
-    if (!sessao) return;
-    const uid = sessao.user.id;
-    const desde = new Date();
-    desde.setDate(desde.getDate() - 7 * 26);
-
-    const [rPlano, rSessoes, rRecordes] = await Promise.all([
-      supabase
-        .from('planos')
-        .select(
-          `id, nome, observacao, personal_id, inicio, fim, criado_em,
-           personal:profiles!planos_personal_id_fkey(nome),
-           treinos(id, letra, nome, ordem, dias_semana, modalidade, descricao, duracao_min, distancia_km, rotulo, observacao, cardio, timer,
-             treino_exercicios(id, ordem, series, reps_min, reps_max, carga_sugerida_kg, descanso_s, observacao,
-               exercicio:exercicios(id, nome, grupo, midia_url, midias:exercicio_midias(video_url, instrucoes))))`,
-        )
-        .eq('aluno_id', uid)
-        .eq('ativo', true)
-        .maybeSingle(),
-      supabase
-        .from('sessoes')
-        .select('id, treino_id, modalidade, concluida_em')
-        .eq('aluno_id', uid)
-        .eq('status', 'concluida')
-        .gte('concluida_em', desde.toISOString())
-        .order('concluida_em', { ascending: false }),
-      supabase
-        .from('recordes')
-        .select('valor, alcancado_em, exercicio:exercicios(nome)')
-        .eq('aluno_id', uid)
-        .eq('tipo', 'carga_max')
-        .order('alcancado_em', { ascending: false })
-        .limit(10),
-    ]);
-
-    // Cópia no celular: sem internet na academia, o plano continua abrindo e dá para treinar
-    const chaveCache = `fitone:cache-aluno:${uid}`;
-    let dPlano: any = rPlano.data;
-    let dSessoes: any[] = rSessoes.data ?? [];
-    let dRecordes: any[] = rRecordes.data ?? [];
-    let semInternet = false;
-    const erro = rPlano.error ?? rSessoes.error ?? rRecordes.error;
-    if (erro) {
-      let cache: any = null;
-      try {
-        const t = await AsyncStorage.getItem(chaveCache);
-        cache = t ? JSON.parse(t) : null;
-      } catch {
-        cache = null;
-      }
-      if (!cache) {
-        setEstado({ ...VAZIO, carregando: false, erro: erro.message });
-        return;
-      }
-      dPlano = cache.plano;
-      dSessoes = cache.sessoes ?? [];
-      dRecordes = cache.recordes ?? [];
-      semInternet = true;
-    } else {
-      AsyncStorage.setItem(chaveCache, JSON.stringify({ plano: dPlano, sessoes: dSessoes, recordes: dRecordes })).catch(() => {});
-    }
-
+/** Monta a tela (plano, semana, treino de hoje...) a partir do que veio do banco ou da cópia no celular. */
+function montarEstado(uid: string, dPlano: any, dSessoes: any[], dRecordes: any[], semInternet: boolean): Estado {
     const sessoes = dSessoes.map((s: any) => ({
       id: s.id as string,
       treinoId: s.treino_id as string | null,
@@ -358,7 +295,7 @@ export function useDadosAluno() {
     // o que já foi treinado hoje (do plano ou por conta própria), para não cobrar outro da mesma modalidade
     const modalidadesHoje = sessoes.filter((s) => mesmoDia(s.data, hoje)).map((s) => String(s.modalidade));
 
-    setEstado({
+    return {
       carregando: false,
       erro: null,
       semInternet,
@@ -372,7 +309,88 @@ export function useDadosAluno() {
       feitosHoje: sessoes
         .filter((s) => mesmoDia(s.data, hoje))
         .map((s) => ({ id: s.id, treinoId: s.treinoId, modalidade: s.modalidade })),
-    });
+    };
+}
+
+export function useDadosAluno() {
+  const { sessao } = useSessao();
+  const [estado, setEstado] = useState<Estado>(VAZIO);
+  const jaMostrou = useRef(false);
+
+  const carregar = useCallback(async () => {
+    if (!sessao) return;
+    const uid = sessao.user.id;
+    const chaveCache = `fitone:cache-aluno:${uid}`;
+    // Abre na hora com a última cópia guardada (enquanto busca a versão nova no banco)
+    if (!jaMostrou.current) {
+      jaMostrou.current = true;
+      try {
+        const t = await AsyncStorage.getItem(chaveCache);
+        const c = t ? JSON.parse(t) : null;
+        if (c) setEstado((e) => (e.carregando ? montarEstado(uid, c.plano, c.sessoes ?? [], c.recordes ?? [], false) : e));
+      } catch {
+        // sem cópia: espera o banco
+      }
+    }
+    const desde = new Date();
+    desde.setDate(desde.getDate() - 7 * 26);
+
+    const [rPlano, rSessoes, rRecordes] = await Promise.all([
+      supabase
+        .from('planos')
+        .select(
+          `id, nome, observacao, personal_id, inicio, fim, criado_em,
+           personal:profiles!planos_personal_id_fkey(nome),
+           treinos(id, letra, nome, ordem, dias_semana, modalidade, descricao, duracao_min, distancia_km, rotulo, observacao, cardio, timer,
+             treino_exercicios(id, ordem, series, reps_min, reps_max, carga_sugerida_kg, descanso_s, observacao,
+               exercicio:exercicios(id, nome, grupo, midia_url, midias:exercicio_midias(video_url, instrucoes))))`,
+        )
+        .eq('aluno_id', uid)
+        .eq('ativo', true)
+        .maybeSingle(),
+      supabase
+        .from('sessoes')
+        .select('id, treino_id, modalidade, concluida_em')
+        .eq('aluno_id', uid)
+        .eq('status', 'concluida')
+        .gte('concluida_em', desde.toISOString())
+        .order('concluida_em', { ascending: false }),
+      supabase
+        .from('recordes')
+        .select('valor, alcancado_em, exercicio:exercicios(nome)')
+        .eq('aluno_id', uid)
+        .eq('tipo', 'carga_max')
+        .order('alcancado_em', { ascending: false })
+        .limit(10),
+    ]);
+
+    // Cópia no celular: sem internet na academia, o plano continua abrindo e dá para treinar
+    let dPlano: any = rPlano.data;
+    let dSessoes: any[] = rSessoes.data ?? [];
+    let dRecordes: any[] = rRecordes.data ?? [];
+    let semInternet = false;
+    const erro = rPlano.error ?? rSessoes.error ?? rRecordes.error;
+    if (erro) {
+      let cache: any = null;
+      try {
+        const t = await AsyncStorage.getItem(chaveCache);
+        cache = t ? JSON.parse(t) : null;
+      } catch {
+        cache = null;
+      }
+      if (!cache) {
+        setEstado({ ...VAZIO, carregando: false, erro: erro.message });
+        return;
+      }
+      dPlano = cache.plano;
+      dSessoes = cache.sessoes ?? [];
+      dRecordes = cache.recordes ?? [];
+      semInternet = true;
+    } else {
+      AsyncStorage.setItem(chaveCache, JSON.stringify({ plano: dPlano, sessoes: dSessoes, recordes: dRecordes })).catch(() => {});
+    }
+
+    setEstado(montarEstado(uid, dPlano, dSessoes, dRecordes, semInternet));
   }, [sessao]);
 
   // Recarrega toda vez que a tela aparece (ex.: voltou de um treino)
