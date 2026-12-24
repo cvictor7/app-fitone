@@ -1,0 +1,10 @@
+// Cloudflare: publica a versão web do app (pasta dist, gerada por "npm run build:web").
+// Só arquivos estáticos. Qualquer endereço que não for arquivo abre o index.html (o app decide a tela).
+{
+  "name": "app-fitone",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
