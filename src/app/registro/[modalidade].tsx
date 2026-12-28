@@ -116,7 +116,7 @@ export default function RegistroRapido() {
               <Texto variante="titulo">−5</Texto>
             </Pressable>
             <View style={{ alignItems: 'center' }}>
-              <Texto variante="display" cor={info.cor} style={{ fontSize: 72, lineHeight: 74 }}>
+              <Texto variante="display" cor={info.cor} style={{ fontSize: 58, lineHeight: 60 }}>
                 {minutos}
               </Texto>
               <Texto variante="legenda">minutos</Texto>

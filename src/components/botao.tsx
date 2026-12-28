@@ -69,7 +69,7 @@ export function BotaoSeta({ titulo, fundo = Cores.preto, destaque = Cores.verde,
         {titulo}
       </Text>
       <View style={[estilos.bolinha, { backgroundColor: destaque }]}>
-        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+        <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
           <Path d="M5 12h14M13 6l6 6-6 6" stroke={fundo} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       </View>
@@ -91,20 +91,20 @@ const estilos = StyleSheet.create({
   },
   texto: {
     fontFamily: Fontes.display,
-    fontSize: 24,
-    letterSpacing: 1,
+    fontSize: 20,
+    letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
   seta: {
-    height: ToqueMinimo + 6,
+    height: 52,
     borderRadius: Raio.pilula,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingLeft: 24,
-    paddingRight: 7,
+    paddingLeft: 20,
+    paddingRight: 6,
     gap: 12,
   },
-  setaTexto: { flex: 1, fontFamily: Fontes.textoNegrito, fontSize: 18 },
-  bolinha: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  setaTexto: { flex: 1, fontFamily: Fontes.textoNegrito, fontSize: 16 },
+  bolinha: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });

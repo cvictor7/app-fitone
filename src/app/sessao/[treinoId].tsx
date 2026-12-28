@@ -606,7 +606,7 @@ export default function ModoTreino() {
           <View style={estilos.descansoLinha}>
             <View>
               <Texto variante="rotulo">DESCANSO</Texto>
-              <Texto variante="display" style={{ fontSize: 56, lineHeight: 58 }}>
+              <Texto variante="display" style={{ fontSize: 46, lineHeight: 48 }}>
                 {mmss(restanteDescanso)}
               </Texto>
             </View>

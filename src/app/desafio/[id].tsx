@@ -106,7 +106,7 @@ export default function TelaDesafio() {
 
         <View style={estilos.meta}>
           <Texto variante="rotulo">META</Texto>
-          <Texto variante="display" cor={Cores.verdeTexto} style={{ fontSize: 56, lineHeight: 58 }}>
+          <Texto variante="display" cor={Cores.verdeTexto} style={{ fontSize: 46, lineHeight: 48 }}>
             {textoMeta(d.medida, d.meta).toUpperCase()}
           </Texto>
           <Texto variante="legenda">

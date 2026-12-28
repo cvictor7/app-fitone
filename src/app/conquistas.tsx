@@ -32,7 +32,7 @@ export default function Conquistas() {
         ) : (
           <>
             <View style={{ alignItems: 'center', gap: 2 }}>
-              <Texto variante="display" cor={Cores.verdeTexto} style={{ fontSize: 64, lineHeight: 66 }}>
+              <Texto variante="display" cor={Cores.verdeTexto} style={{ fontSize: 52, lineHeight: 54 }}>
                 {ganhas}
                 <Texto variante="titulo" cor={Cores.textoSecundario}>
                   {' '}

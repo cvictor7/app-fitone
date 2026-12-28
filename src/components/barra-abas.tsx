@@ -29,7 +29,7 @@ export function BarraAbas({ state, descriptors, emitter, navigateToTab, insets }
               onPress={aoTocar}
               onLongPress={() => emitter.emit({ type: 'tabLongPress', target: rota.key })}
               style={[estilos.item, ativa && estilos.itemAtivo]}>
-              {options.tabBarIcon ? options.tabBarIcon({ focused: ativa, color: cor, size: 22 }) : null}
+              {options.tabBarIcon ? options.tabBarIcon({ focused: ativa, color: cor, size: 20 }) : null}
               <Text numberOfLines={1} style={[estilos.rotulo, { color: cor }]}>
                 {titulo}
               </Text>
@@ -42,24 +42,24 @@ export function BarraAbas({ state, descriptors, emitter, navigateToTab, insets }
 }
 
 const estilos = StyleSheet.create({
-  area: { backgroundColor: Cores.fundo, paddingHorizontal: 12, paddingTop: 6 },
+  area: { backgroundColor: Cores.fundo, paddingHorizontal: 14, paddingTop: 4 },
   pilula: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Cores.barraAbas,
-    borderRadius: 34,
-    padding: 6,
+    borderRadius: 30,
+    padding: 5,
     gap: 2,
   },
   item: {
     flex: 1,
     minWidth: 0,
-    height: 56,
-    borderRadius: 28,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
   },
   itemAtivo: { backgroundColor: Cores.verde },
-  rotulo: { fontFamily: Fontes.textoSemi, fontSize: 10.5 },
+  rotulo: { fontFamily: Fontes.textoSemi, fontSize: 10 },
 });

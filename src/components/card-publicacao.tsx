@@ -115,7 +115,7 @@ const estilos = StyleSheet.create({
     gap: Espaco.sm,
   },
   topo: { flexDirection: 'row', alignItems: 'center', gap: Espaco.sm },
-  rotulo: { fontSize: 56, lineHeight: 58 },
+  rotulo: { fontSize: 46, lineHeight: 48 },
   foto: { width: '100%', aspectRatio: 4 / 5, borderRadius: Raio.md, backgroundColor: Cores.superficieAlta },
   numeros: { flexDirection: 'row', gap: Espaco.lg },
   rodape: { flexDirection: 'row', alignItems: 'center', gap: Espaco.md, marginTop: Espaco.xs },

@@ -124,21 +124,21 @@ export const ArquivosDeFonte = {
 export const Espaco = {
   xs: 4,
   sm: 8,
-  md: 16,
-  lg: 24,
-  xl: 32,
-  xxl: 48,
+  md: 14,
+  lg: 20,
+  xl: 28,
+  xxl: 40,
 } as const;
 
 export const Raio = {
   sm: 10,
-  md: 18,
-  lg: 24,
+  md: 16,
+  lg: 20,
   pilula: 999,
 } as const;
 
 // Área mínima de toque: grande para usar com a mão suada, entre uma série e outra
-export const ToqueMinimo = 56;
+export const ToqueMinimo = 48;
 
 // Cor de fundo dos blocos grandes coloridos (topo da Hoje, chips ativos): sempre a versão viva,
 // com texto preto por cima, nos dois temas.

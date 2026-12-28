@@ -145,7 +145,7 @@ const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: Cores.fundo },
   conteudo: { paddingHorizontal: Espaco.lg - 4, paddingBottom: Espaco.lg, gap: Espaco.lg },
   cabecalho: { flexDirection: 'row', alignItems: 'center', gap: Espaco.md },
-  letra: { fontSize: 84, lineHeight: 86 },
+  letra: { fontSize: 66, lineHeight: 68 },
   recado: {
     backgroundColor: Cores.superficie,
     borderRadius: Raio.md,

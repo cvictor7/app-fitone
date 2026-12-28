@@ -90,11 +90,11 @@ export default function Hoje() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={false} onRefresh={dados.recarregar} tintColor={Cores.verdeTexto} />}>
         {/* ===== Bloco do topo ===== */}
-        <View style={[estilos.topo, { backgroundColor: fundoTopo, paddingTop: insets.top + Espaco.md }]}>
+        <View style={[estilos.topo, { backgroundColor: fundoTopo, paddingTop: insets.top + Espaco.sm }]}>
           <View style={estilos.linhaTopo}>
             <Pressable onPress={() => router.push('/perfil')} style={estilos.quem} accessibilityRole="button" accessibilityLabel="Abrir meu perfil">
               <View style={estilos.inicial}>
-                <Texto variante="subtitulo" cor={fundoTopo} style={{ fontSize: 20, lineHeight: 24 }}>
+                <Texto variante="subtitulo" cor={fundoTopo} style={{ fontSize: 17, lineHeight: 20 }}>
                   {(primeiroNome[0] ?? 'F').toUpperCase()}
                 </Texto>
               </View>
@@ -102,7 +102,7 @@ export default function Hoje() {
                 <Texto variante="legenda" cor={Cores.preto} style={{ fontFamily: Fontes.textoSemi }}>
                   {saudacao()}
                 </Texto>
-                <Texto variante="corpo" cor={Cores.preto} style={{ fontFamily: Fontes.textoNegrito, fontSize: 17 }}>
+                <Texto variante="corpo" cor={Cores.preto} style={{ fontFamily: Fontes.textoNegrito, fontSize: 15 }}>
                   {primeiroNome || 'atleta'}
                 </Texto>
               </View>
@@ -147,7 +147,7 @@ export default function Hoje() {
                   {principal.rotulo}
                 </Texto>
                 {principal.nome.toUpperCase() !== principal.rotulo ? (
-                  <Texto variante="corpo" cor={Cores.preto} style={{ fontFamily: Fontes.textoSemi, fontSize: 16 }}>
+                  <Texto variante="corpo" cor={Cores.preto} style={{ fontFamily: Fontes.textoSemi, fontSize: 15 }}>
                     {principal.nome}
                   </Texto>
                 ) : null}
@@ -269,7 +269,7 @@ export default function Hoje() {
                 <Texto variante="rotulo" cor={info.cor}>
                   TAMBÉM HOJE · {info.nome.toUpperCase()}
                 </Texto>
-                <Texto variante="display" cor={info.cor} numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 56, lineHeight: 56 }}>
+                <Texto variante="display" cor={info.cor} numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 44, lineHeight: 44 }}>
                   {t.rotulo}
                 </Texto>
                 <Texto variante="legenda">{resumoTreino(t, info.nome)}</Texto>
@@ -311,10 +311,10 @@ export default function Hoje() {
                       feito && { backgroundColor: fundoModalidade(d.feitos[0]) },
                       d.hoje && { borderColor: TemaAtual === 'claro' ? Cores.preto : Cores.verde },
                     ]}>
-                    <Texto variante="legenda" cor={corTexto} style={{ fontSize: 11, lineHeight: 13 }}>
+                    <Texto variante="legenda" cor={corTexto} style={{ fontSize: 10, lineHeight: 12 }}>
                       {d.rotulo}
                     </Texto>
-                    <Texto variante="subtitulo" cor={corTexto} style={{ fontFamily: Fontes.display, fontSize: 20, lineHeight: 22 }}>
+                    <Texto variante="subtitulo" cor={corTexto} style={{ fontFamily: Fontes.display, fontSize: 17, lineHeight: 19 }}>
                       {d.data.getDate()}
                     </Texto>
                     {/* segundo treino no mesmo dia: bolinha com a cor da outra modalidade */}
@@ -333,7 +333,7 @@ export default function Hoje() {
               <Texto variante="legenda" style={{ fontFamily: Fontes.textoSemi }}>
                 Sequência
               </Texto>
-              <Texto variante="numero" cor={dados.sequencia > 0 ? Cores.verdeTexto : Cores.texto} style={{ fontSize: 44, lineHeight: 46 }}>
+              <Texto variante="numero" cor={dados.sequencia > 0 ? Cores.verdeTexto : Cores.texto} style={{ fontSize: 34, lineHeight: 36 }}>
                 {dados.sequencia}
               </Texto>
               <Texto variante="legenda">
@@ -346,7 +346,7 @@ export default function Hoje() {
               </Texto>
               {recorde ? (
                 <>
-                  <Texto variante="numero" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 40, lineHeight: 44 }}>
+                  <Texto variante="numero" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 30, lineHeight: 34 }}>
                     {`${recorde.valorKg.toLocaleString('pt-BR')} KG`}
                   </Texto>
                   <Texto variante="legenda" numberOfLines={2}>
@@ -355,7 +355,7 @@ export default function Hoje() {
                 </>
               ) : (
                 <>
-                  <Texto variante="numero" cor={Cores.textoApagado} style={{ fontSize: 44, lineHeight: 46 }}>
+                  <Texto variante="numero" cor={Cores.textoApagado} style={{ fontSize: 34, lineHeight: 36 }}>
                     —
                   </Texto>
                   <Texto variante="legenda">seu primeiro recorde aparece aqui</Texto>
@@ -394,25 +394,25 @@ const estilos = StyleSheet.create({
   topo: {
     paddingHorizontal: Espaco.lg - 4,
     paddingBottom: Espaco.lg - 4,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    gap: Espaco.md,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    gap: Espaco.sm + 4,
   },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   quem: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  inicial: { width: 44, height: 44, borderRadius: 22, backgroundColor: Cores.preto, alignItems: 'center', justifyContent: 'center' },
+  inicial: { width: 36, height: 36, borderRadius: 18, backgroundColor: Cores.preto, alignItems: 'center', justifyContent: 'center' },
   sino: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     borderWidth: 2,
     borderColor: Cores.preto,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pontoSino: { position: 'absolute', top: 8, right: 9, width: 10, height: 10, borderRadius: 5, backgroundColor: Cores.preto },
+  pontoSino: { position: 'absolute', top: 6, right: 7, width: 10, height: 10, borderRadius: 5, backgroundColor: Cores.preto },
   linhaInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Espaco.sm },
-  palavra: { fontSize: 104, lineHeight: 100, marginLeft: -3, marginBottom: 2 },
+  palavra: { fontSize: 72, lineHeight: 70, marginLeft: -3, marginBottom: 2 },
   corpo: { paddingHorizontal: Espaco.lg - 4, paddingTop: Espaco.md, gap: Espaco.md },
   semNet: {
     flexDirection: 'row',
@@ -436,8 +436,8 @@ const estilos = StyleSheet.create({
   semana: { flexDirection: 'row', gap: 6 },
   dia: {
     flex: 1,
-    height: 58,
-    borderRadius: 14,
+    height: 48,
+    borderRadius: 12,
     borderWidth: 2,
     borderColor: 'transparent',
     backgroundColor: Cores.superficieAlta,

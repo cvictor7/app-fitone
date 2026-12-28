@@ -149,7 +149,7 @@ const estilos = StyleSheet.create({
     minHeight: 88,
   },
   linhaHoje: { borderWidth: 1.5, borderColor: Cores.verde },
-  letra: { fontSize: 40, lineHeight: 44, width: 92 },
+  letra: { fontSize: 34, lineHeight: 38, width: 80 },
   grade: { flexDirection: 'row', flexWrap: 'wrap', gap: Espaco.sm },
   bloco: {
     width: '48.5%',

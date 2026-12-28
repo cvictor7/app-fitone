@@ -25,7 +25,7 @@ const extras = `
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Fit One" />
     <meta name="description" content="Treinos, Hybrid, comunidade e personal da Fit One Manaus." />
-    <style>html,body{background:#0A0B0A;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}html.claro,html.claro body{background:#F3F4F1}</style>
+    <style>html,body{background:#0A0B0A;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;position:fixed;inset:0;width:100%;height:100%;overflow:hidden;margin:0}#root{position:absolute;inset:0;height:auto}html.claro,html.claro body{background:#F3F4F1}</style>
     <script>try{if(localStorage.getItem('fitone:tema')==='claro')document.documentElement.className='claro'}catch(e){}</script>
     <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
   `;

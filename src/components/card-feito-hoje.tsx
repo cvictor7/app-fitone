@@ -110,7 +110,7 @@ const estilos = StyleSheet.create({
     gap: Espaco.md,
     overflow: 'hidden',
   },
-  rotulo: { fontSize: 64, lineHeight: 66 },
+  rotulo: { fontSize: 50, lineHeight: 52 },
   numeros: { flexDirection: 'row' },
   linha: { flexDirection: 'row', alignItems: 'center', gap: Espaco.sm, borderTopWidth: 1, borderTopColor: Cores.borda, paddingTop: Espaco.sm },
 });
