@@ -17,7 +17,7 @@ import {
   Switch,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView } from '@/lib/area-segura';
 import { captureRef } from 'react-native-view-shot';
 
 import { BarraTopo } from '@/components/barra-topo';

@@ -2,14 +2,16 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Cores, Fontes } from '@/constants/theme';
+import { useSafeAreaInsets } from '@/lib/area-segura';
 
 // Barra de abas em pílula (novo visual): fica solta no rodapé, a aba ativa vira um botão verde.
 export function BarraAbas({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
+  const area = useSafeAreaInsets();
   const rotas = state.routes.filter((r) => descriptors[r.key] && !(descriptors[r.key].options as { hidden?: boolean }).hidden);
   const focada = state.routes[state.index]?.key;
 
   return (
-    <View style={[estilos.area, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+    <View style={[estilos.area, { paddingBottom: Math.max(insets.bottom, area.bottom, 10) }]}>
       <View style={estilos.pilula} role="tablist">
         {rotas.map((rota) => {
           const { options } = descriptors[rota.key];

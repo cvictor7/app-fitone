@@ -9,7 +9,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from '@/lib/area-segura';
 
 import { Avatar } from "@/components/avatar";
 import { Botao } from "@/components/botao";

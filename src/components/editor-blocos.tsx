@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView } from '@/lib/area-segura';
 
 import { Botao } from '@/components/botao';
 import { Texto } from '@/components/texto';
