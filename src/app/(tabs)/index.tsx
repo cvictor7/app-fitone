@@ -112,7 +112,7 @@ export default function Hoje() {
             <Texto variante="legenda">{dados.erro}</Texto>
             <Botao titulo="Tentar de novo" tipo="secundario" onPress={dados.recarregar} />
           </View>
-        ) : dados.treinosDeHoje.length > 0 || (dados.plano && avulsosHoje.length > 0) ? (
+        ) : dados.treinosDeHoje.length > 0 || dados.plano ? (
           // Pode ter mais de um treino no dia (ex.: musculação + Hybrid). Os que faltam vêm primeiro.
           <View style={{ gap: Espaco.md }}>
             {/* treinos feitos hoje por conta própria (fora do plano) também aparecem como feitos */}
@@ -120,6 +120,30 @@ export default function Hoje() {
               const nome = infoModalidade(f.modalidade).nome;
               return <CardFeitoHoje key={f.id} sessaoId={f.id} letra={nome.toUpperCase()} nome={nome} />;
             })}
+            {/* plano com dias marcados e nada marcado hoje: descanso */}
+            {dados.treinosDeHoje.length === 0 && avulsosHoje.length === 0 ? (
+              <View style={estilos.treinoDia}>
+                <View style={{ gap: Espaco.xs }}>
+                  <Texto variante="rotulo" cor={Cores.textoSecundario}>
+                    HOJE
+                  </Texto>
+                  <Texto variante="display" numberOfLines={1} adjustsFontSizeToFit style={estilos.rotulo}>
+                    DIA DE DESCANSO
+                  </Texto>
+                  {dados.proximoTreino ? (
+                    <Texto variante="subtitulo" cor={infoModalidade(dados.proximoTreino.treino.modalidade).cor}>
+                      {dados.proximoTreino.quando}: {dados.proximoTreino.treino.rotulo}
+                    </Texto>
+                  ) : null}
+                  <Texto variante="legenda">Descansar também é treino. Se quiser treinar mesmo assim, escolha um treino abaixo.</Texto>
+                </View>
+                <Link href="/treinar" style={estilos.linkTreinos}>
+                  <Texto variante="corpo" cor={Cores.textoSecundario}>
+                    Ver todos os meus treinos →
+                  </Texto>
+                </Link>
+              </View>
+            ) : null}
             {dados.treinosDeHoje.map((t, idx) => {
               const feito = dados.feitosHoje.find((f) => f.treinoId === t.id);
               if (feito) return <CardFeitoHoje key={t.id} sessaoId={feito.id} letra={t.rotulo} nome={t.nome} />;

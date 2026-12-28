@@ -143,6 +143,7 @@ export function escolherTreinoDeHoje(treinos: Treino[], hoje = new Date()): Trei
 // Todos os treinos de hoje: os que o personal marcou para hoje (pode ter mais de um, ex.: musculação + Hybrid)
 // + os do plano que já foram feitos hoje. Sem dia marcado no plano: um por dia, na ordem.
 // Os que faltam vêm primeiro.
+// Plano com dias marcados e hoje sem nada marcado (ex.: domingo) = dia de descanso (lista vazia).
 // Trocou o treino do dia (ex.: hoje era o B e fez o A): o feito ocupa o lugar e o B some da Hoje.
 // Só some o da MESMA modalidade (musculação + Hybrid no mesmo dia continuam os dois).
 // Quem quiser treinar de novo escolhe na aba Treinar.
@@ -158,12 +159,26 @@ export function treinosDoDia(treinos: Treino[], hoje = new Date(), modalidadesFe
   );
   const lista = marcados.length > 0 ? [...marcados] : [];
   for (const t of treinos) if (feitoHoje(t) && !lista.includes(t)) lista.push(t);
-  if (lista.length === 0) {
+  // seguir a ordem A, B, C... só quando o plano não tem nenhum dia marcado
+  const temDias = treinos.some((t) => t.diasSemana.length > 0);
+  if (lista.length === 0 && !temDias) {
     const proximo = escolherTreinoDeHoje(treinos, hoje);
     // já treinou essa modalidade hoje por conta própria: não cobra outro
     if (proximo && !jaTreinou.has(proximo.modalidade)) lista.push(proximo);
   }
   return lista.sort((a, b) => Number(feitoHoje(a)) - Number(feitoHoje(b)) || a.ordem - b.ordem);
+}
+
+const NOMES_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+/** Próximo treino marcado a partir de amanhã (para o card de dia de descanso). */
+export function proximoTreinoMarcado(treinos: Treino[], hoje = new Date()): { treino: Treino; quando: string } | null {
+  for (let d = 1; d <= 7; d++) {
+    const dia = (hoje.getDay() + d) % 7;
+    const doDia = treinos.filter((t) => t.diasSemana.includes(dia)).sort((a, b) => a.ordem - b.ordem);
+    if (doDia.length) return { treino: doDia[0], quando: d === 1 ? 'Amanhã' : NOMES_DIA[dia] };
+  }
+  return null;
 }
 
 // Semanas seguidas (contando a atual só se já bateu a meta) com pelo menos META_SEMANAL treinos
@@ -197,6 +212,7 @@ type Estado = {
   sequencia: number;
   recordes: Recorde[];
   feitosHoje: { id: string; treinoId: string | null; modalidade: Modalidade }[]; // mais recente primeiro
+  proximoTreino: { treino: Treino; quando: string } | null; // dia de descanso: qual vem e quando
   semInternet: boolean; // mostrando a última cópia guardada no celular
 };
 
@@ -211,6 +227,7 @@ const VAZIO: Estado = {
   sequencia: 0,
   recordes: [],
   feitosHoje: [],
+  proximoTreino: null,
   semInternet: false,
 };
 
@@ -302,6 +319,7 @@ function montarEstado(uid: string, dPlano: any, dSessoes: any[], dRecordes: any[
       plano,
       treinoDeHoje: plano ? (treinosDoDia(plano.treinos, hoje, modalidadesHoje)[0] ?? null) : null,
       treinosDeHoje: plano ? treinosDoDia(plano.treinos, hoje, modalidadesHoje) : [],
+      proximoTreino: plano ? proximoTreinoMarcado(plano.treinos, hoje) : null,
       semana,
       treinosNaSemana: semana.reduce((t, d) => t + d.feitos.length, 0),
       sequencia: sequenciaDeSemanas(sessoes.map((s) => s.data)),
