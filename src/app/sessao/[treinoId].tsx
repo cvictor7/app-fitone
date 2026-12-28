@@ -145,6 +145,17 @@ export default function ModoTreino() {
     return () => clearTimeout(id);
   }, [atualIdx]);
 
+  // terminou a última série e tem cardio: sobe a lista até o card do cardio para o aluno responder
+  const fimComCardio =
+    !!treino?.cardio &&
+    !!treino?.exercicios.length &&
+    treino.exercicios.every((e) => e.series.every((x) => x.feita));
+  useEffect(() => {
+    if (!fimComCardio) return;
+    const id = setTimeout(() => lista.current?.scrollTo({ y: 0, animated: true }), 200);
+    return () => clearTimeout(id);
+  }, [fimComCardio]);
+
   if (!treino) {
     return (
       <SafeAreaView style={estilos.tela}>
@@ -163,7 +174,8 @@ export default function ModoTreino() {
   const totalSeries = treino.exercicios.reduce((t, e) => t + e.series.length, 0);
   const seriesFeitas = treino.exercicios.reduce((t, e) => t + e.series.filter((s) => s.feita).length, 0);
   const tudoFeito = seriesFeitas === totalSeries;
-  const faltaCardio = !!treino.cardio && !treino.cardioFeito;
+  // treinos guardados antes desta versão só tinham cardioFeito
+  const respostaCardio = treino.cardioResposta ?? (treino.cardioFeito ? 'fiz' : undefined);
   const proximoExercicio = treino.exercicios.findIndex((e, i) => i !== treino.atual && !exercicioCompleto(e));
   const restanteDescanso = descansoFim === null ? 0 : (descansoFim - agora) / 1000;
 
@@ -340,13 +352,8 @@ export default function ModoTreino() {
   // botão grande do rodapé muda conforme o momento
   let tituloBotao = '';
   let acaoBotao: () => void = () => {};
-  if (tudoFeito && faltaCardio) {
-    tituloBotao = 'Cardio feito ✓';
-    acaoBotao = () => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      atualizar((t) => ({ ...t, cardioFeito: true }));
-    };
-  } else if (tudoFeito) {
+  // o cardio NÃO fica no rodapé: ali o dedo ainda está no ritmo do "Concluir série"
+  if (tudoFeito) {
     tituloBotao = salvando ? 'Salvando...' : 'Concluir treino';
     acaoBotao = concluir;
   } else if (proximaSerie >= 0) {
@@ -383,13 +390,45 @@ export default function ModoTreino() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView ref={lista} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
           {tudoFeito && treino.cardio ? (
-            <View style={estilos.cardio}>
-              <Texto variante="rotulo" cor={Cores.amarelo}>
-                {treino.cardioFeito ? 'CARDIO FEITO ✓' : 'FALTA O CARDIO'}
+            <View style={[estilos.cardio, !respostaCardio && estilos.cardioPendente]}>
+              <Texto variante="rotulo" cor={respostaCardio === 'fiz' ? Cores.verdeTexto : respostaCardio === 'nao' ? Cores.textoSecundario : Cores.amarelo}>
+                {respostaCardio === 'fiz' ? 'CARDIO FEITO ✓' : respostaCardio === 'nao' ? 'CARDIO NÃO FEITO HOJE' : 'E O CARDIO?'}
               </Texto>
               <Texto variante="subtitulo" style={{ fontSize: 20 }}>
                 {treino.cardio}
               </Texto>
+              {respostaCardio ? (
+                <Pressable
+                  accessibilityRole="button"
+                  hitSlop={10}
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    atualizar((t) => ({ ...t, cardioResposta: undefined, cardioFeito: false }));
+                  }}
+                  style={{ alignSelf: 'flex-start', paddingVertical: 4 }}>
+                  <Texto variante="corpo" cor={Cores.verdeTexto} style={{ fontFamily: Fontes.textoSemi }}>
+                    Desfazer
+                  </Texto>
+                </Pressable>
+              ) : (
+                <View style={estilos.cardioBotoes}>
+                  <Botao
+                    titulo="Fiz o cardio"
+                    style={{ flex: 1 }}
+                    onPress={() => {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                      atualizar((t) => ({ ...t, cardioResposta: 'fiz', cardioFeito: true }));
+                    }}
+                  />
+                  <Botao
+                    titulo="Não fiz hoje"
+                    tipo="secundario"
+                    cor={Cores.textoSecundario}
+                    style={{ flex: 1 }}
+                    onPress={() => atualizar((t) => ({ ...t, cardioResposta: 'nao', cardioFeito: false }))}
+                  />
+                </View>
+              )}
             </View>
           ) : null}
 
@@ -782,6 +821,8 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   cardio: { backgroundColor: Cores.superficie, borderRadius: Raio.md, padding: Espaco.md, gap: 4 },
+  cardioPendente: { borderWidth: 2, borderColor: Cores.amarelo },
+  cardioBotoes: { flexDirection: 'row', gap: Espaco.sm, marginTop: Espaco.sm },
   linhaSeries: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: Espaco.xs },
   descanso: {
     backgroundColor: Cores.superficie,

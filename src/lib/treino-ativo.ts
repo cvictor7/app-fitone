@@ -41,7 +41,8 @@ export type TreinoAtivo = {
   nome: string;
   observacaoTreino?: string | null; // orientação do personal para o dia
   cardio?: string | null; // cardio no fim
-  cardioFeito?: boolean;
+  cardioFeito?: boolean; // true só quando o aluno toca em "Fiz o cardio" (é o que vai para a sessão)
+  cardioResposta?: 'fiz' | 'nao'; // resposta no card do cardio; sem resposta = ainda não decidiu
   gymId: string | null;
   iniciadoEm: string;
   atual: number; // índice do exercício na tela
