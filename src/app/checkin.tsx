@@ -94,7 +94,7 @@ export default function Checkin() {
             <View style={estilos.mira} pointerEvents="none" />
             {estado === 'enviando' ? (
               <View style={estilos.carregando}>
-                <ActivityIndicator color={Cores.verde} size="large" />
+                <ActivityIndicator color={Cores.verdeTexto} size="large" />
               </View>
             ) : null}
           </View>

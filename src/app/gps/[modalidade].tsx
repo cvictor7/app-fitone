@@ -278,7 +278,7 @@ export default function TelaGps() {
   const ultimoKm = estado.parciais[estado.parciais.length - 1];
   const sinal =
     precisao == null ? { texto: 'Procurando GPS...', cor: Cores.textoSecundario }
-    : precisao <= 10 ? { texto: 'GPS ótimo', cor: Cores.verde }
+    : precisao <= 10 ? { texto: 'GPS ótimo', cor: Cores.verdeTexto }
     : precisao <= 25 ? { texto: 'GPS ok', cor: Cores.amarelo }
     : { texto: 'GPS fraco: vá para um lugar aberto', cor: Cores.perigo };
 
@@ -336,7 +336,7 @@ export default function TelaGps() {
                     <View style={{ flex: 1, height: 10, borderRadius: 5, backgroundColor: Cores.superficieAlta, overflow: 'hidden' }}>
                       <View style={{ width: `${(melhor / p.s) * 100}%`, height: 10, borderRadius: 5, backgroundColor: p.s === melhor ? Cores.verde : info.cor }} />
                     </View>
-                    <Texto variante="corpo" cor={p.s === melhor ? Cores.verde : Cores.texto} style={{ width: 56, textAlign: 'right' }}>
+                    <Texto variante="corpo" cor={p.s === melhor ? Cores.verdeTexto : Cores.texto} style={{ width: 56, textAlign: 'right' }}>
                       {textoTempo(p.s)}
                     </Texto>
                   </View>

@@ -13,7 +13,7 @@ import { textoDuracao } from '@/lib/sessao-resumo';
 function Delta({ v }: { v: number | null }) {
   if (v === null || v === 0) return null;
   return (
-    <Texto variante="legenda" cor={v > 0 ? Cores.verde : Cores.perigo} style={{ fontFamily: 'Archivo_600SemiBold' }}>
+    <Texto variante="legenda" cor={v > 0 ? Cores.verdeTexto : Cores.perigo} style={{ fontFamily: 'Archivo_600SemiBold' }}>
       {v > 0 ? '+' : ''}
       {v}%
     </Texto>

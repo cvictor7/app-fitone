@@ -44,7 +44,7 @@ export function CardClube({ c, onPress }: { c: Clube; onPress: () => void }) {
           </Texto>
         </View>
       ) : (
-        <Texto variante="rotulo" cor={c.souMembro ? Cores.verde : Cores.textoSecundario}>
+        <Texto variante="rotulo" cor={c.souMembro ? Cores.verdeTexto : Cores.textoSecundario}>
           {c.souDono ? 'DONO' : c.souMembro ? 'MEMBRO' : 'VER ›'}
         </Texto>
       )}

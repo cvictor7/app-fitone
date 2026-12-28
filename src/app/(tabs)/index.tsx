@@ -1,37 +1,50 @@
 import { Link, router, useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 import { AtalhosConversa } from '@/components/atalhos-conversa';
 import { AvisosAcademia } from '@/components/avisos-academia';
 import { BotaoCheckin } from '@/components/botao-checkin';
-import { Recursos } from '@/constants/recursos';
-import { Botao } from '@/components/botao';
+import { BotaoSeta } from '@/components/botao';
 import { CardFeitoHoje } from '@/components/card-feito-hoje';
 import { ChipModalidade } from '@/components/chip-modalidade';
-import { Logo } from '@/components/logo';
 import { Texto } from '@/components/texto';
-import { Cores, Espaco, ListaModalidades, Modalidades, Raio, infoModalidade } from '@/constants/theme';
+import { Recursos } from '@/constants/recursos';
+import { Cores, Espaco, Fontes, ListaModalidades, Raio, TemaAtual, fundoModalidade, infoModalidade } from '@/constants/theme';
+import { META_SEMANAL, resumoTreino, rotaPorContaPropria, textoQuando, useDadosAluno, type Treino } from '@/lib/dados';
 import { enviarFila, usePendentes } from '@/lib/fila-envio';
-import { META_SEMANAL, resumoTreino, textoQuando, useDadosAluno } from '@/lib/dados';
-import { rotaPorContaPropria } from '@/lib/dados';
+import { contarNaoLidas } from '@/lib/notificacoes';
 import { useSessao } from '@/lib/sessao';
 import { lerTreinoAtivo, type TreinoAtivo } from '@/lib/treino-ativo';
 
-// Tela "Hoje": o treino que o plano manda hoje, a semana, a sequência e o último recorde.
+// Tela "Hoje" (visual novo): bloco verde no topo com o treino do dia e a barra "Começar treino",
+// depois a semana em quadradinhos, sequência e recorde, e o que dá para fazer por conta própria.
 // O app não sugere troca: para fazer outro, o aluno abre "Ver todos os meus treinos".
 
-function dataDeHoje() {
-  const t = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
-  const limpo = t.replace('.', '').replace('-feira', '');
-  return limpo.charAt(0).toUpperCase() + limpo.slice(1);
+const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+function saudacao() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Bom dia,' : h < 18 ? 'Boa tarde,' : 'Boa noite,';
+}
+
+function IconeSino({ cor }: { cor: string }) {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+      <Path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" stroke={cor} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M10 21h4" stroke={cor} strokeWidth={2.2} strokeLinecap="round" />
+    </Svg>
+  );
 }
 
 export default function Hoje() {
   const { perfil } = useSessao();
   const dados = useDadosAluno();
   const pendentes = usePendentes();
+  const insets = useSafeAreaInsets();
   // feitos hoje fora do plano (registro livre, GPS, timer sem treino do plano)
   const avulsosHoje = dados.feitosHoje.filter((f) => !f.treinoId || !dados.treinosDeHoje.some((t) => t.id === f.treinoId));
   // quando um treino guardado sobe, atualiza a tela (aparece como feito)
@@ -45,267 +58,395 @@ export default function Hoje() {
   const recorde = dados.recordes[0];
   const diasComTreino = dados.semana.filter((d) => d.feitos.length > 0).length;
   const [emAndamento, setEmAndamento] = useState<TreinoAtivo | null>(null);
+  const [naoLidas, setNaoLidas] = useState(0);
   useFocusEffect(
     useCallback(() => {
       lerTreinoAtivo().then(setEmAndamento);
+      contarNaoLidas()
+        .then(setNaoLidas)
+        .catch(() => {});
+      // o topo é verde: no celular, a barra de status fica com letras escuras nesta tela
+      if (Platform.OS !== 'web') setStatusBarStyle('dark');
+      return () => {
+        if (Platform.OS !== 'web') setStatusBarStyle(TemaAtual === 'claro' ? 'dark' : 'light');
+      };
     }, []),
   );
 
+  const feitoDe = (t: Treino) => dados.feitosHoje.find((f) => f.treinoId === t.id);
+  const pendentesHoje = dados.treinosDeHoje.filter((t) => !feitoDe(t));
+  const principal = pendentesHoje[0];
+  const outrosPendentes = pendentesHoje.slice(1);
+  const feitosDoPlano = dados.treinosDeHoje.filter((t) => feitoDe(t));
+  const tudoFeito = dados.treinosDeHoje.length > 0 && !principal;
+  const descanso = !!dados.plano && dados.treinosDeHoje.length === 0 && avulsosHoje.length === 0;
+  const fundoTopo = principal ? fundoModalidade(principal.modalidade) : Cores.verde;
+  const diaHoje = DIAS[new Date().getDay()].toUpperCase();
+
   return (
-    <SafeAreaView style={estilos.tela} edges={['top']}>
+    <View style={estilos.tela}>
       <ScrollView
         contentContainerStyle={estilos.conteudo}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={dados.recarregar} tintColor={Cores.verde} />}>
-        <View style={estilos.topo}>
-          <Logo largura={118} comCidade={false} />
-          <Texto variante="legenda">{dataDeHoje()}</Texto>
+        refreshControl={<RefreshControl refreshing={false} onRefresh={dados.recarregar} tintColor={Cores.verdeTexto} />}>
+        {/* ===== Bloco do topo ===== */}
+        <View style={[estilos.topo, { backgroundColor: fundoTopo, paddingTop: insets.top + Espaco.md }]}>
+          <View style={estilos.linhaTopo}>
+            <Pressable onPress={() => router.push('/perfil')} style={estilos.quem} accessibilityRole="button" accessibilityLabel="Abrir meu perfil">
+              <View style={estilos.inicial}>
+                <Texto variante="subtitulo" cor={fundoTopo} style={{ fontSize: 20, lineHeight: 24 }}>
+                  {(primeiroNome[0] ?? 'F').toUpperCase()}
+                </Texto>
+              </View>
+              <View>
+                <Texto variante="legenda" cor={Cores.preto} style={{ fontFamily: Fontes.textoSemi }}>
+                  {saudacao()}
+                </Texto>
+                <Texto variante="corpo" cor={Cores.preto} style={{ fontFamily: Fontes.textoNegrito, fontSize: 17 }}>
+                  {primeiroNome || 'atleta'}
+                </Texto>
+              </View>
+            </Pressable>
+            <Pressable onPress={() => router.push('/notificacoes')} style={estilos.sino} accessibilityRole="button" accessibilityLabel="Notificações">
+              <IconeSino cor={Cores.preto} />
+              {naoLidas > 0 ? <View style={estilos.pontoSino} /> : null}
+            </Pressable>
+          </View>
+
+          {dados.carregando ? (
+            <View style={{ paddingVertical: Espaco.xxl, alignItems: 'center' }}>
+              <ActivityIndicator color={Cores.preto} />
+            </View>
+          ) : dados.erro ? (
+            <View style={{ gap: Espaco.sm }}>
+              <Texto variante="rotulo" cor={Cores.preto}>
+                OPA
+              </Texto>
+              <Texto variante="subtitulo" cor={Cores.preto}>
+                Não deu para carregar seus treinos.
+              </Texto>
+              <Texto variante="legenda" cor={Cores.preto}>
+                {dados.erro}
+              </Texto>
+              <BotaoSeta titulo="Tentar de novo" onPress={dados.recarregar} />
+            </View>
+          ) : principal ? (
+            <>
+              <View style={estilos.linhaInfo}>
+                <Texto variante="rotulo" cor={Cores.preto} style={{ flexShrink: 1 }}>
+                  {dados.treinosDeHoje.length > 1
+                    ? `HOJE · ${dados.treinosDeHoje.findIndex((t) => t.id === principal.id) + 1} DE ${dados.treinosDeHoje.length}`
+                    : `HOJE · ${diaHoje}`}
+                </Texto>
+                <Texto variante="legenda" cor={Cores.preto} style={{ fontFamily: Fontes.textoSemi }}>
+                  {infoModalidade(principal.modalidade).nome}
+                </Texto>
+              </View>
+              <View>
+                <Texto variante="display" cor={Cores.preto} numberOfLines={1} adjustsFontSizeToFit style={estilos.palavra}>
+                  {principal.rotulo}
+                </Texto>
+                {principal.nome.toUpperCase() !== principal.rotulo ? (
+                  <Texto variante="corpo" cor={Cores.preto} style={{ fontFamily: Fontes.textoSemi, fontSize: 16 }}>
+                    {principal.nome}
+                  </Texto>
+                ) : null}
+                <Texto variante="legenda" cor={Cores.preto} style={{ marginTop: 2 }}>
+                  {resumoTreino(principal, infoModalidade(principal.modalidade).nome)}
+                  {principal.cardio ? ' + cardio' : ''} · último: {textoQuando(principal.ultimaVez)}
+                </Texto>
+                {principal.observacao ? (
+                  <Texto variante="legenda" cor={Cores.preto} style={{ fontFamily: Fontes.textoSemi, marginTop: 4 }}>
+                    {principal.observacao}
+                  </Texto>
+                ) : null}
+              </View>
+              {emAndamento && emAndamento.treinoId === principal.id ? (
+                <BotaoSeta titulo="Continuar treino" destaque={fundoTopo} onPress={() => router.push(`/sessao/${emAndamento.treinoId}`)} />
+              ) : (
+                <BotaoSeta titulo="Começar treino" destaque={fundoTopo} onPress={() => router.push(`/treino/${principal.id}`)} />
+              )}
+            </>
+          ) : tudoFeito ? (
+            <>
+              <Texto variante="rotulo" cor={Cores.preto}>
+                HOJE · {diaHoje} · FEITO ✓
+              </Texto>
+              <Texto variante="display" cor={Cores.preto} numberOfLines={1} adjustsFontSizeToFit style={estilos.palavra}>
+                {feitosDoPlano.map((t) => t.rotulo).join(' + ')}
+              </Texto>
+              <Texto variante="corpo" cor={Cores.preto} style={{ fontFamily: Fontes.textoSemi }}>
+                Treino do dia feito. Mandou bem!
+              </Texto>
+              <BotaoSeta titulo="Ver meus treinos" onPress={() => router.push('/treinar')} />
+            </>
+          ) : descanso ? (
+            <>
+              <Texto variante="rotulo" cor={Cores.preto}>
+                HOJE · {diaHoje}
+              </Texto>
+              <Texto variante="display" cor={Cores.preto} numberOfLines={1} adjustsFontSizeToFit style={estilos.palavra}>
+                DESCANSO
+              </Texto>
+              <Texto variante="corpo" cor={Cores.preto} style={{ fontFamily: Fontes.textoSemi }}>
+                {dados.proximoTreino
+                  ? `${dados.proximoTreino.quando}: ${dados.proximoTreino.treino.rotulo}. Descansar também é treino.`
+                  : 'Descansar também é treino.'}
+              </Texto>
+              <BotaoSeta titulo="Treinar mesmo assim" onPress={() => router.push('/treinar')} />
+            </>
+          ) : !dados.plano && avulsosHoje.length === 0 ? (
+            <>
+              <Texto variante="rotulo" cor={Cores.preto}>
+                SEM PLANO AINDA
+              </Texto>
+              <Texto variante="display" cor={Cores.preto} numberOfLines={1} adjustsFontSizeToFit style={estilos.palavra}>
+                BORA?
+              </Texto>
+              <Texto variante="corpo" cor={Cores.preto} style={{ fontFamily: Fontes.textoSemi }}>
+                Espere seu personal montar ou monte o seu agora. Dá também para treinar por conta própria aqui embaixo.
+              </Texto>
+              <BotaoSeta titulo="Montar meu treino" onPress={() => router.push('/meu-plano/novo')} />
+            </>
+          ) : (
+            <>
+              <Texto variante="rotulo" cor={Cores.preto}>
+                HOJE · {diaHoje} · FEITO ✓
+              </Texto>
+              <Texto variante="display" cor={Cores.preto} numberOfLines={1} adjustsFontSizeToFit style={estilos.palavra}>
+                {infoModalidade(avulsosHoje[0]?.modalidade).nome.toUpperCase()}
+              </Texto>
+              <BotaoSeta titulo="Ver meus treinos" onPress={() => router.push('/treinar')} />
+            </>
+          )}
         </View>
 
-        <Texto variante="titulo">Bora, {primeiroNome}</Texto>
-
-        {pendentes > 0 || dados.semInternet ? (
-          <Pressable
-            onPress={async () => {
-              await enviarFila();
-              dados.recarregar();
-            }}
-            style={estilos.semNet}>
-            <Texto variante="corpo" style={{ flex: 1 }}>
-              {pendentes > 0
-                ? `${pendentes} ${pendentes === 1 ? 'treino esperando' : 'treinos esperando'} internet para subir.`
-                : 'Sem internet: mostrando seu plano guardado no celular. Dá para treinar normal.'}
-            </Texto>
-            <Texto variante="legenda" cor={Cores.verde}>
-              Tentar
-            </Texto>
-          </Pressable>
-        ) : null}
-
-        <AtalhosConversa soNaoLidas />
-        <AvisosAcademia />
-        {Recursos.checkin ? <BotaoCheckin /> : null}
-
-        {emAndamento ? (
-          <Pressable onPress={() => router.push(`/sessao/${emAndamento.treinoId}`)} style={estilos.andamento}>
-            <View style={{ flex: 1 }}>
-              <Texto variante="rotulo" cor={Cores.preto}>
-                TREINO EM ANDAMENTO
+        <View style={estilos.corpo}>
+          {pendentes > 0 || dados.semInternet ? (
+            <Pressable
+              onPress={async () => {
+                await enviarFila();
+                dados.recarregar();
+              }}
+              style={estilos.semNet}>
+              <Texto variante="corpo" style={{ flex: 1 }}>
+                {pendentes > 0
+                  ? `${pendentes} ${pendentes === 1 ? 'treino esperando' : 'treinos esperando'} internet para subir.`
+                  : 'Sem internet: mostrando seu plano guardado no celular. Dá para treinar normal.'}
               </Texto>
-              <Texto variante="subtitulo" cor={Cores.preto} style={{ fontSize: 20 }}>
-                {emAndamento.letra} · {emAndamento.nome}
+              <Texto variante="legenda" cor={Cores.verdeTexto}>
+                Tentar
+              </Texto>
+            </Pressable>
+          ) : null}
+
+          {/* treino em andamento de outro treino (o do topo já mostra "Continuar") */}
+          {emAndamento && emAndamento.treinoId !== principal?.id ? (
+            <Pressable onPress={() => router.push(`/sessao/${emAndamento.treinoId}`)} style={estilos.andamento}>
+              <View style={{ flex: 1 }}>
+                <Texto variante="rotulo" cor={Cores.verdeTexto}>
+                  TREINO EM ANDAMENTO
+                </Texto>
+                <Texto variante="subtitulo" style={{ fontSize: 20 }}>
+                  {emAndamento.letra} · {emAndamento.nome}
+                </Texto>
+              </View>
+              <Texto variante="subtitulo" cor={Cores.verdeTexto}>
+                Continuar →
+              </Texto>
+            </Pressable>
+          ) : null}
+
+          <AtalhosConversa soNaoLidas />
+          <AvisosAcademia />
+          {Recursos.checkin ? <BotaoCheckin /> : null}
+
+          {/* mais de um treino no dia (ex.: musculação + Hybrid): o segundo vem aqui */}
+          {outrosPendentes.map((t) => {
+            const info = infoModalidade(t.modalidade);
+            return (
+              <View key={t.id} style={estilos.card}>
+                <Texto variante="rotulo" cor={info.cor}>
+                  TAMBÉM HOJE · {info.nome.toUpperCase()}
+                </Texto>
+                <Texto variante="display" cor={info.cor} numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 56, lineHeight: 56 }}>
+                  {t.rotulo}
+                </Texto>
+                <Texto variante="legenda">{resumoTreino(t, info.nome)}</Texto>
+                <BotaoSeta titulo="Começar treino" fundo={fundoModalidade(t.modalidade)} destaque={Cores.preto} onPress={() => router.push(`/treino/${t.id}`)} />
+              </View>
+            );
+          })}
+
+          {/* o que já foi feito hoje: números, melhor série, recordes */}
+          {feitosDoPlano.map((t) => {
+            const f = feitoDe(t);
+            return f ? <CardFeitoHoje key={t.id} sessaoId={f.id} letra={t.rotulo} nome={t.nome} /> : null;
+          })}
+          {avulsosHoje.map((f) => {
+            const nome = infoModalidade(f.modalidade).nome;
+            return <CardFeitoHoje key={f.id} sessaoId={f.id} letra={nome.toUpperCase()} nome={nome} />;
+          })}
+
+          {/* ===== Semana ===== */}
+          <View style={estilos.card}>
+            <View style={estilos.linhaInfo}>
+              <Texto variante="corpo" style={{ fontFamily: Fontes.textoNegrito }}>
+                Sua semana
+              </Texto>
+              <Texto variante="legenda">
+                {dados.treinosNaSemana} {dados.treinosNaSemana === 1 ? 'treino' : 'treinos'}
+                {diasComTreino > 0 && diasComTreino !== dados.treinosNaSemana ? ` em ${diasComTreino} dias` : ''} · meta {META_SEMANAL}
               </Texto>
             </View>
-            <Texto variante="subtitulo" cor={Cores.preto}>
-              Continuar →
-            </Texto>
-          </Pressable>
-        ) : null}
-
-        {dados.carregando ? (
-          <View style={[estilos.treinoDia, { alignItems: 'center', paddingVertical: Espaco.xxl }]}>
-            <ActivityIndicator color={Cores.verde} />
-          </View>
-        ) : dados.erro ? (
-          <View style={estilos.treinoDia}>
-            <Texto variante="corpo">Não deu para carregar seus treinos.</Texto>
-            <Texto variante="legenda">{dados.erro}</Texto>
-            <Botao titulo="Tentar de novo" tipo="secundario" onPress={dados.recarregar} />
-          </View>
-        ) : dados.treinosDeHoje.length > 0 || dados.plano ? (
-          // Pode ter mais de um treino no dia (ex.: musculação + Hybrid). Os que faltam vêm primeiro.
-          <View style={{ gap: Espaco.md }}>
-            {/* treinos feitos hoje por conta própria (fora do plano) também aparecem como feitos */}
-            {avulsosHoje.map((f) => {
-              const nome = infoModalidade(f.modalidade).nome;
-              return <CardFeitoHoje key={f.id} sessaoId={f.id} letra={nome.toUpperCase()} nome={nome} />;
-            })}
-            {/* plano com dias marcados e nada marcado hoje: descanso */}
-            {dados.treinosDeHoje.length === 0 && avulsosHoje.length === 0 ? (
-              <View style={estilos.treinoDia}>
-                <View style={{ gap: Espaco.xs }}>
-                  <Texto variante="rotulo" cor={Cores.textoSecundario}>
-                    HOJE
-                  </Texto>
-                  <Texto variante="display" numberOfLines={1} adjustsFontSizeToFit style={estilos.rotulo}>
-                    DIA DE DESCANSO
-                  </Texto>
-                  {dados.proximoTreino ? (
-                    <Texto variante="subtitulo" cor={infoModalidade(dados.proximoTreino.treino.modalidade).cor}>
-                      {dados.proximoTreino.quando}: {dados.proximoTreino.treino.rotulo}
+            <View style={estilos.semana}>
+              {dados.semana.map((d, i) => {
+                const feito = d.feitos.length > 0;
+                const corTexto = feito ? Cores.preto : d.hoje ? Cores.texto : Cores.textoApagado;
+                return (
+                  <View
+                    key={i}
+                    style={[
+                      estilos.dia,
+                      feito && { backgroundColor: fundoModalidade(d.feitos[0]) },
+                      d.hoje && { borderColor: TemaAtual === 'claro' ? Cores.preto : Cores.verde },
+                    ]}>
+                    <Texto variante="legenda" cor={corTexto} style={{ fontSize: 11, lineHeight: 13 }}>
+                      {d.rotulo}
                     </Texto>
-                  ) : null}
-                  <Texto variante="legenda">Descansar também é treino. Se quiser treinar mesmo assim, escolha um treino abaixo.</Texto>
-                </View>
-                <Link href="/treinar" style={estilos.linkTreinos}>
-                  <Texto variante="corpo" cor={Cores.textoSecundario}>
-                    Ver todos os meus treinos →
-                  </Texto>
-                </Link>
-              </View>
-            ) : null}
-            {dados.treinosDeHoje.map((t, idx) => {
-              const feito = dados.feitosHoje.find((f) => f.treinoId === t.id);
-              if (feito) return <CardFeitoHoje key={t.id} sessaoId={feito.id} letra={t.rotulo} nome={t.nome} />;
-              const info = infoModalidade(t.modalidade);
-              const total = dados.treinosDeHoje.length;
-              const primeiroPendente = dados.treinosDeHoje.findIndex((x) => !dados.feitosHoje.some((f) => f.treinoId === x.id)) === idx;
-              return (
-                // A letra gigante é o elemento marcante, como o "1" dentro do ONE do logo
-                <View key={t.id} style={[estilos.treinoDia, { borderLeftColor: info.cor }]}>
-                  <View style={{ gap: Espaco.xs }}>
-                    <Texto variante="rotulo" cor={info.cor}>
-                      {total > 1 ? `TREINO DE HOJE · ${idx + 1} DE ${total}` : 'TREINO DE HOJE'}
+                    <Texto variante="subtitulo" cor={corTexto} style={{ fontFamily: Fontes.display, fontSize: 20, lineHeight: 22 }}>
+                      {d.data.getDate()}
                     </Texto>
-                    <Texto variante="display" cor={info.cor} numberOfLines={1} adjustsFontSizeToFit style={estilos.rotulo}>
-                      {t.rotulo}
-                    </Texto>
-                    {t.nome.toUpperCase() !== t.rotulo ? <Texto variante="subtitulo">{t.nome}</Texto> : null}
-                    <Texto variante="legenda">
-                      {resumoTreino(t, info.nome)}
-                      {t.cardio ? ' + cardio' : ''} · último: {textoQuando(t.ultimaVez)}
-                    </Texto>
-                    {t.observacao ? (
-                      <Texto variante="legenda" cor={info.cor}>
-                        {t.observacao}
-                      </Texto>
+                    {/* segundo treino no mesmo dia: bolinha com a cor da outra modalidade */}
+                    {d.feitos.length > 1 ? (
+                      <View style={[estilos.pontoExtra, { backgroundColor: d.feitos[1] === d.feitos[0] ? Cores.preto : fundoModalidade(d.feitos[1]) }]} />
                     ) : null}
                   </View>
-                  <Botao titulo="Começar treino" cor={info.cor} onPress={() => router.push(`/treino/${t.id}`)} />
-                  {primeiroPendente ? (
-                    <Link href="/treinar" style={estilos.linkTreinos}>
-                      <Texto variante="corpo" cor={Cores.textoSecundario}>
-                        Ver todos os meus treinos →
-                      </Texto>
-                    </Link>
-                  ) : null}
-                </View>
-              );
-            })}
+                );
+              })}
+            </View>
           </View>
-        ) : (
-          <View style={estilos.treinoDia}>
-            <Texto variante="rotulo" cor={Cores.verde}>
-              SEM PLANO AINDA
-            </Texto>
-            <Texto variante="subtitulo">Ainda sem treino montado</Texto>
-            <Texto variante="legenda">Espere seu personal montar ou monte o seu agora. Dá também para treinar por conta própria aqui embaixo.</Texto>
-            <Botao titulo="Montar meu treino" tipo="secundario" onPress={() => router.push('/meu-plano/novo')} />
-          </View>
-        )}
 
-        <View style={estilos.linhaNumeros}>
-          <View style={estilos.numeroBloco}>
-            <Texto variante="numero" cor={dados.sequencia > 0 ? Cores.verde : Cores.texto}>
-              {dados.sequencia}
-            </Texto>
-            <Texto variante="legenda">
-              {dados.sequencia === 1 ? 'semana' : 'semanas'} seguidas com {META_SEMANAL}+ treinos
-            </Texto>
-          </View>
-          <View style={estilos.divisor} />
-          <View style={estilos.numeroBloco}>
-            {recorde ? (
-              <>
-                <Texto variante="numero">
-                  {recorde.valorKg.toLocaleString('pt-BR')}
-                  <Texto variante="subtitulo" style={{ textTransform: 'none' }}>
-                    {' '}
-                    kg
+          {/* ===== Sequência e recorde ===== */}
+          <View style={estilos.duas}>
+            <View style={estilos.bloquinho}>
+              <Texto variante="legenda" style={{ fontFamily: Fontes.textoSemi }}>
+                Sequência
+              </Texto>
+              <Texto variante="numero" cor={dados.sequencia > 0 ? Cores.verdeTexto : Cores.texto} style={{ fontSize: 44, lineHeight: 46 }}>
+                {dados.sequencia}
+              </Texto>
+              <Texto variante="legenda">
+                {dados.sequencia === 1 ? 'semana' : 'semanas'} com {META_SEMANAL}+ treinos
+              </Texto>
+            </View>
+            <View style={estilos.bloquinho}>
+              <Texto variante="legenda" style={{ fontFamily: Fontes.textoSemi }}>
+                Último recorde
+              </Texto>
+              {recorde ? (
+                <>
+                  <Texto variante="numero" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 40, lineHeight: 44 }}>
+                    {`${recorde.valorKg.toLocaleString('pt-BR')} KG`}
                   </Texto>
-                </Texto>
-                <Texto variante="legenda">
-                  recorde no {recorde.exercicio.toLowerCase()}, {textoQuando(recorde.quando)}
-                </Texto>
-              </>
-            ) : (
-              <>
-                <Texto variante="numero" cor={Cores.textoApagado}>
-                  —
-                </Texto>
-                <Texto variante="legenda">seu primeiro recorde aparece aqui</Texto>
-              </>
-            )}
+                  <Texto variante="legenda" numberOfLines={2}>
+                    {recorde.exercicio}, {textoQuando(recorde.quando)}
+                  </Texto>
+                </>
+              ) : (
+                <>
+                  <Texto variante="numero" cor={Cores.textoApagado} style={{ fontSize: 44, lineHeight: 46 }}>
+                    —
+                  </Texto>
+                  <Texto variante="legenda">seu primeiro recorde aparece aqui</Texto>
+                </>
+              )}
+            </View>
           </View>
-        </View>
 
-        <View style={{ gap: Espaco.sm }}>
-          <Texto variante="rotulo">
-            ESTA SEMANA · {dados.treinosNaSemana} {dados.treinosNaSemana === 1 ? 'TREINO' : 'TREINOS'}
-            {diasComTreino > 0 && diasComTreino !== dados.treinosNaSemana ? ` EM ${diasComTreino} DIAS` : ''}
-          </Texto>
-          <View style={estilos.semana}>
-            {dados.semana.map((d, i) => (
-              <View key={i} style={estilos.diaColuna}>
-                <View
-                  style={[
-                    estilos.dia,
-                    d.feitos.length > 0 && { borderColor: infoModalidade(d.feitos[0]).cor },
-                    d.hoje && { borderColor: Cores.branco },
-                  ]}>
-                  {/* dois treinos no dia = bolinha dividida com as cores das modalidades */}
-                  {d.feitos.slice(0, 3).map((m, j) => (
-                    <View key={j} style={{ flex: 1, backgroundColor: infoModalidade(m).cor }} />
-                  ))}
-                </View>
-                <Texto variante="legenda" cor={d.hoje ? Cores.branco : Cores.textoApagado}>
-                  {d.rotulo}
+          {/* ===== Por conta própria ===== */}
+          <View style={{ gap: Espaco.sm }}>
+            <View style={estilos.linhaInfo}>
+              <Texto variante="corpo" style={{ fontFamily: Fontes.textoNegrito }}>
+                Por conta própria
+              </Texto>
+              <Link href="/treinar">
+                <Texto variante="legenda" cor={Cores.verdeTexto} style={{ fontFamily: Fontes.textoSemi }}>
+                  Todos os treinos
                 </Texto>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        <View style={{ gap: Espaco.sm }}>
-          <Texto variante="rotulo">POR CONTA PRÓPRIA</Texto>
-          <View style={estilos.chips}>
-            {ListaModalidades.filter((m) => m !== 'musculacao').map((m) => (
-              <ChipModalidade key={m} modalidade={m} onPress={() => router.push(rotaPorContaPropria(m) as any)} />
-            ))}
+              </Link>
+            </View>
+            <View style={estilos.chips}>
+              {ListaModalidades.filter((m) => m !== 'musculacao').map((m) => (
+                <ChipModalidade key={m} modalidade={m} onPress={() => router.push(rotaPorContaPropria(m) as any)} />
+              ))}
+            </View>
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  semNet: { flexDirection: 'row', alignItems: 'center', gap: Espaco.sm, padding: Espaco.md, borderRadius: 14, borderWidth: 1, borderColor: Cores.borda, backgroundColor: Cores.superficie },
   tela: { flex: 1, backgroundColor: Cores.fundo },
-  conteudo: { paddingHorizontal: Espaco.lg - 4, paddingBottom: Espaco.xl, gap: Espaco.lg },
-  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: Espaco.sm },
-  treinoDia: {
-    backgroundColor: Cores.superficie,
-    borderRadius: Raio.lg,
-    borderLeftWidth: 4,
-    borderLeftColor: Cores.verde,
-    padding: Espaco.md + 4,
+  conteudo: { paddingBottom: Espaco.lg },
+  topo: {
+    paddingHorizontal: Espaco.lg - 4,
+    paddingBottom: Espaco.lg - 4,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
     gap: Espaco.md,
-    overflow: 'hidden',
+  },
+  linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  quem: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  inicial: { width: 44, height: 44, borderRadius: 22, backgroundColor: Cores.preto, alignItems: 'center', justifyContent: 'center' },
+  sino: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    borderWidth: 2,
+    borderColor: Cores.preto,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pontoSino: { position: 'absolute', top: 8, right: 9, width: 10, height: 10, borderRadius: 5, backgroundColor: Cores.preto },
+  linhaInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Espaco.sm },
+  palavra: { fontSize: 104, lineHeight: 100, marginLeft: -3, marginBottom: 2 },
+  corpo: { paddingHorizontal: Espaco.lg - 4, paddingTop: Espaco.md, gap: Espaco.md },
+  semNet: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Espaco.sm,
+    padding: Espaco.md,
+    borderRadius: Raio.lg,
+    backgroundColor: Cores.superficie,
   },
   andamento: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Espaco.md,
-    backgroundColor: Cores.verde,
-    borderRadius: Raio.md,
+    backgroundColor: Cores.superficie,
+    borderWidth: 2,
+    borderColor: Cores.verde,
+    borderRadius: Raio.lg,
     padding: Espaco.md,
   },
-  rotulo: { fontSize: 84, lineHeight: 84, marginBottom: -4 },
-  linkTreinos: { alignSelf: 'center', paddingVertical: Espaco.xs },
-  linhaNumeros: { flexDirection: 'row', alignItems: 'stretch' },
-  numeroBloco: { flex: 1, gap: 2 },
-  divisor: { width: 1, backgroundColor: Cores.borda, marginHorizontal: Espaco.md },
-  semana: { flexDirection: 'row', justifyContent: 'space-between' },
-  diaColuna: { alignItems: 'center', gap: 6 },
+  card: { backgroundColor: Cores.superficie, borderRadius: Raio.lg, padding: Espaco.md, gap: Espaco.md - 4 },
+  semana: { flexDirection: 'row', gap: 6 },
   dia: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    flex: 1,
+    height: 58,
+    borderRadius: 14,
     borderWidth: 2,
-    borderColor: Cores.borda,
-    flexDirection: 'row',
-    overflow: 'hidden',
+    borderColor: 'transparent',
+    backgroundColor: Cores.superficieAlta,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 1,
   },
+  pontoExtra: { position: 'absolute', top: 5, right: 5, width: 7, height: 7, borderRadius: 4 },
+  duas: { flexDirection: 'row', gap: 10 },
+  bloquinho: { flex: 1, minWidth: 0, backgroundColor: Cores.superficie, borderRadius: Raio.lg, padding: Espaco.md, gap: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Espaco.sm },
 });

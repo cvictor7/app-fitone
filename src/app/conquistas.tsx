@@ -28,11 +28,11 @@ export default function Conquistas() {
       <BarraTopo titulo="Conquistas" />
       <ScrollView contentContainerStyle={estilos.conteudo}>
         {lista === null ? (
-          <ActivityIndicator color={Cores.verde} style={{ marginTop: Espaco.xl }} />
+          <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: Espaco.xl }} />
         ) : (
           <>
             <View style={{ alignItems: 'center', gap: 2 }}>
-              <Texto variante="display" cor={Cores.verde} style={{ fontSize: 64, lineHeight: 66 }}>
+              <Texto variante="display" cor={Cores.verdeTexto} style={{ fontSize: 64, lineHeight: 66 }}>
                 {ganhas}
                 <Texto variante="titulo" cor={Cores.textoSecundario}>
                   {' '}
@@ -56,7 +56,7 @@ export default function Conquistas() {
                             {c.titulo}
                           </Texto>
                           {ok ? (
-                            <Texto variante="legenda" cor={Cores.verde}>
+                            <Texto variante="legenda" cor={Cores.verdeTexto}>
                               {c.conquistadaEm!.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: '2-digit' })}
                             </Texto>
                           ) : (

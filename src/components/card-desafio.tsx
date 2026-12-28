@@ -23,7 +23,7 @@ export function CardDesafio({ d, onPress, mostrarMeu = true }: { d: Desafio; onP
   return (
     <Pressable onPress={onPress} style={[estilos.card, s === 'acabou' && { opacity: 0.6 }, completou && { borderColor: Cores.verde }]}>
       <View style={estilos.topo}>
-        <Texto variante="rotulo" cor={s === 'valendo' ? Cores.verde : Cores.textoSecundario}>
+        <Texto variante="rotulo" cor={s === 'valendo' ? Cores.verdeTexto : Cores.textoSecundario}>
           {s === 'valendo' ? 'VALENDO' : s === 'em-breve' ? 'EM BREVE' : 'ENCERRADO'}
         </Texto>
         {d.modalidade ? (
@@ -41,7 +41,7 @@ export function CardDesafio({ d, onPress, mostrarMeu = true }: { d: Desafio; onP
       {mostrarMeu && d.entrei ? (
         <View style={{ gap: 6, marginTop: Espaco.xs }}>
           <BarraProgresso valor={d.meuProgresso} meta={d.meta} />
-          <Texto variante="legenda" cor={completou ? Cores.verde : Cores.texto}>
+          <Texto variante="legenda" cor={completou ? Cores.verdeTexto : Cores.texto}>
             {completou
               ? `Concluído! ${textoMeta(d.medida, d.meuProgresso)} ✓`
               : `Você: ${d.meuProgresso} de ${textoMeta(d.medida, d.meta)}`}

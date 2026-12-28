@@ -240,7 +240,7 @@ function VerClube({ id, lado }: { id: string; lado: Lado }) {
     return (
       <SafeAreaView style={estilos.tela}>
         <BarraTopo titulo="Clube" />
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -315,7 +315,7 @@ function VerClube({ id, lado }: { id: string; lado: Lado }) {
       ) : (
         <ScrollView
           contentContainerStyle={estilos.conteudo}
-          refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verde} />}>
+          refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verdeTexto} />}>
           {aba === 'treinos' ? (
             feed.length === 0 ? (
               <Texto variante="corpo" cor={Cores.textoSecundario}>
@@ -361,7 +361,7 @@ function VerClube({ id, lado }: { id: string; lado: Lado }) {
                     style={[estilos.membro, m.eu && { borderColor: Cores.verde }]}>
                     <Texto
                       variante="numero"
-                      cor={i < 3 && m.treinos > 0 ? Cores.verde : Cores.textoApagado}
+                      cor={i < 3 && m.treinos > 0 ? Cores.verdeTexto : Cores.textoApagado}
                       style={{ width: 30, fontSize: 24, lineHeight: 26 }}>
                       {i + 1}
                     </Texto>
@@ -371,7 +371,7 @@ function VerClube({ id, lado }: { id: string; lado: Lado }) {
                         {m.eu ? `${m.autor} (você)` : m.autor}
                       </Texto>
                       {m.dono || info?.admin ? (
-                        <Texto variante="legenda" cor={Cores.verde}>
+                        <Texto variante="legenda" cor={Cores.verdeTexto}>
                           {m.dono ? '★ Dono' : 'Admin'}
                         </Texto>
                       ) : null}
@@ -390,7 +390,7 @@ function VerClube({ id, lado }: { id: string; lado: Lado }) {
                 <Pressable onPress={convidar} style={estilos.codigo}>
                   <View style={{ flex: 1 }}>
                     <Texto variante="rotulo">CÓDIGO PARA CONVIDAR</Texto>
-                    <Texto variante="display" cor={Cores.verde} style={{ fontSize: 30, lineHeight: 32, letterSpacing: 2 }}>
+                    <Texto variante="display" cor={Cores.verdeTexto} style={{ fontSize: 30, lineHeight: 32, letterSpacing: 2 }}>
                       {clube.codigo}
                     </Texto>
                   </View>

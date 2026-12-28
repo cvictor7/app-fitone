@@ -83,7 +83,7 @@ export function TelaConversa({ outroId, souPersonal }: { outroId: string; souPer
     return (
       <SafeAreaView style={estilos.tela}>
         <BarraTopo titulo="Mensagens" />
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }

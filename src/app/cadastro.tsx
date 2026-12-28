@@ -77,7 +77,7 @@ export default function Cadastro() {
               <Texto variante="corpo">
                 Li e aceito os termos de uso e a{' '}
                 <Link href="/privacidade">
-                  <Texto variante="corpo" cor={Cores.verde}>
+                  <Texto variante="corpo" cor={Cores.verdeTexto}>
                     política de privacidade
                   </Texto>
                 </Link>
@@ -104,7 +104,7 @@ export default function Cadastro() {
           ) : null}
 
           <Texto variante="legenda" style={{ textAlign: 'center' }} onPress={sair}>
-            Entrou com o e-mail errado? <Texto variante="legenda" cor={Cores.verde}>Sair</Texto>
+            Entrou com o e-mail errado? <Texto variante="legenda" cor={Cores.verdeTexto}>Sair</Texto>
           </Texto>
         </ScrollView>
       </KeyboardAvoidingView>

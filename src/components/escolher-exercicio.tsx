@@ -56,7 +56,7 @@ export function EscolherExercicio({ visivel, gymId, aoFechar, aoEscolher }: Prop
             }}
             disabled={marcados.length === 0}
             hitSlop={12}>
-            <Texto variante="corpo" cor={marcados.length ? Cores.verde : Cores.textoApagado}>
+            <Texto variante="corpo" cor={marcados.length ? Cores.verdeTexto : Cores.textoApagado}>
               Adicionar{marcados.length ? ` (${marcados.length})` : ''}
             </Texto>
           </Pressable>
@@ -79,7 +79,7 @@ export function EscolherExercicio({ visivel, gymId, aoFechar, aoEscolher }: Prop
         </View>
 
         {todos === null ? (
-          <ActivityIndicator color={Cores.verde} style={{ marginTop: Espaco.xl }} />
+          <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: Espaco.xl }} />
         ) : (
           <FlatList
             data={lista}

@@ -28,7 +28,7 @@ export function BotaoCheckin() {
         {!feito ? <Texto variante="legenda">Chegou na Fit One? Escaneie o QR da recepção.</Texto> : null}
       </View>
       {!feito ? (
-        <Texto variante="subtitulo" cor={Cores.verde}>
+        <Texto variante="subtitulo" cor={Cores.verdeTexto}>
           ›
         </Texto>
       ) : null}

@@ -240,7 +240,7 @@ export default function Compartilhar() {
     return (
       <SafeAreaView style={estilos.tela}>
         <BarraTopo titulo="Compartilhar" />
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 120 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 120 }} />
       </SafeAreaView>
     );
   }
@@ -338,7 +338,7 @@ export default function Compartilhar() {
                 <View style={[estilos.miniatura, ativo && { borderColor: Cores.verde }]}>
                   <Miniatura modelo={m.id} />
                 </View>
-                <Texto variante="legenda" cor={ativo ? Cores.verde : Cores.textoSecundario}>
+                <Texto variante="legenda" cor={ativo ? Cores.verdeTexto : Cores.textoSecundario}>
                   {m.nome}
                 </Texto>
               </Pressable>

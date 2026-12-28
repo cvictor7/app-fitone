@@ -117,7 +117,7 @@ export function ChatClube({ clube }: { clube: Clube }) {
             <Pressable key={m.id} onLongPress={() => opcoes(m)} style={estilos.fixada}>
               <Texto style={{ fontSize: 14 }}>📌</Texto>
               <Texto variante="legenda" cor={Cores.texto} numberOfLines={2} style={{ flex: 1 }}>
-                <Texto variante="legenda" cor={Cores.verde} style={{ fontFamily: 'Archivo_700Bold' }}>
+                <Texto variante="legenda" cor={Cores.verdeTexto} style={{ fontFamily: 'Archivo_700Bold' }}>
                   {m.autor}:{' '}
                 </Texto>
                 {semCodigo(m.texto)}
@@ -155,12 +155,12 @@ export function ChatClube({ clube }: { clube: Clube }) {
               <View style={[{ flexDirection: 'row', marginTop: mesmoAutor ? 2 : Espaco.sm }, item.eu && { justifyContent: 'flex-end' }]}>
                 <Pressable onLongPress={() => opcoes(item)} delayLongPress={350} style={[estilos.balao, item.eu ? estilos.meu : estilos.dele]}>
                   {!item.eu && !mesmoAutor ? (
-                    <Texto variante="legenda" cor={Cores.verde} style={{ fontFamily: 'Archivo_700Bold' }}>
+                    <Texto variante="legenda" cor={Cores.verdeTexto} style={{ fontFamily: 'Archivo_700Bold' }}>
                       {item.autor}
                       {item.autorAdmin ? '  · admin' : ''}
                     </Texto>
                   ) : null}
-                  <TextoComMencoes texto={item.texto} cor={item.eu ? Cores.preto : Cores.texto} corMencao={item.eu ? Cores.preto : Cores.verde} />
+                  <TextoComMencoes texto={item.texto} cor={item.eu ? Cores.preto : Cores.texto} corMencao={item.eu ? Cores.preto : Cores.verdeTexto} />
                   <Texto
                     variante="legenda"
                     cor={item.eu ? 'rgba(10,10,10,0.6)' : Cores.textoApagado}

@@ -185,7 +185,7 @@ export default function Entrar() {
                 style={{ paddingRight: 70 }}
               />
               <Pressable onPress={() => setVerSenha((v) => !v)} style={estilos.verSenha} hitSlop={10}>
-                <Texto variante="legenda" cor={Cores.verde}>
+                <Texto variante="legenda" cor={Cores.verdeTexto}>
                   {verSenha ? 'Ocultar' : 'Ver'}
                 </Texto>
               </Pressable>
@@ -200,7 +200,7 @@ export default function Entrar() {
 
             {modo === 'entrar' ? (
               <Pressable onPress={() => irPara('recuperar')} hitSlop={10} style={{ alignSelf: 'center' }}>
-                <Texto variante="corpo" cor={Cores.verde}>
+                <Texto variante="corpo" cor={Cores.verdeTexto}>
                   Esqueci minha senha
                 </Texto>
               </Pressable>
@@ -219,7 +219,7 @@ export default function Entrar() {
           </View>
 
           {aviso ? (
-            <Texto variante="corpo" cor={Cores.verde} style={{ textAlign: 'center' }}>
+            <Texto variante="corpo" cor={Cores.verdeTexto} style={{ textAlign: 'center' }}>
               {aviso}
             </Texto>
           ) : null}

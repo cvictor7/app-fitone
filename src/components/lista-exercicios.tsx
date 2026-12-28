@@ -23,7 +23,7 @@ export function ListaExercicios({ visivel, exercicios, atual, aoFechar, aoEscolh
             Exercícios do treino
           </Texto>
           <Pressable onPress={aoFechar} hitSlop={12}>
-            <Texto variante="corpo" cor={Cores.verde}>
+            <Texto variante="corpo" cor={Cores.verdeTexto}>
               Fechar
             </Texto>
           </Pressable>
@@ -42,7 +42,7 @@ export function ListaExercicios({ visivel, exercicios, atual, aoFechar, aoEscolh
                 }}
                 style={({ pressed }) => [estilos.linha, ehAtual && estilos.linhaAtual, pressed && { opacity: 0.7 }]}>
                 <View style={[estilos.numero, completo && estilos.numeroFeito, ehAtual && estilos.numeroAtual]}>
-                  <Texto variante="subtitulo" cor={ehAtual ? Cores.preto : completo ? Cores.verde : Cores.textoSecundario} style={{ fontSize: 18 }}>
+                  <Texto variante="subtitulo" cor={ehAtual ? Cores.preto : completo ? Cores.verdeTexto : Cores.textoSecundario} style={{ fontSize: 18 }}>
                     {completo && !ehAtual ? '✓' : i + 1}
                   </Texto>
                 </View>
@@ -87,6 +87,6 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  numeroFeito: { backgroundColor: '#1d2b10', borderColor: '#2c4a12' },
+  numeroFeito: { backgroundColor: Cores.verdeSuave, borderColor: Cores.verdeSuaveBorda },
   numeroAtual: { backgroundColor: Cores.verde, borderColor: Cores.verde },
 });

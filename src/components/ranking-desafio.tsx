@@ -22,7 +22,7 @@ export function RankingDesafio({ linhas, meta, medida }: { linhas: LinhaDesafio[
         const completou = r.progresso >= meta;
         return (
           <View key={r.userId} style={[estilos.linha, r.eu && { borderColor: Cores.verde }]}>
-            <Texto variante="numero" cor={i < 3 ? Cores.verde : Cores.textoApagado} style={{ width: 30, fontSize: 24, lineHeight: 26 }}>
+            <Texto variante="numero" cor={i < 3 ? Cores.verdeTexto : Cores.textoApagado} style={{ width: 30, fontSize: 24, lineHeight: 26 }}>
               {i + 1}
             </Texto>
             <Avatar nome={r.autor} tamanho={34} />
@@ -31,7 +31,7 @@ export function RankingDesafio({ linhas, meta, medida }: { linhas: LinhaDesafio[
                 <Texto variante="corpo" style={{ fontFamily: 'Archivo_600SemiBold' }} numberOfLines={1}>
                   {r.eu ? `${r.autor} (você)` : r.autor}
                 </Texto>
-                <Texto variante="corpo" cor={completou ? Cores.verde : Cores.texto}>
+                <Texto variante="corpo" cor={completou ? Cores.verdeTexto : Cores.texto}>
                   {completou ? '✓ ' : ''}
                   {textoMeta(medida, r.progresso)}
                 </Texto>

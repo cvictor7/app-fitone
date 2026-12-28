@@ -37,14 +37,14 @@ export default function Evolucao() {
     <SafeAreaView style={estilos.tela} edges={['top']}>
       <ScrollView
         contentContainerStyle={estilos.conteudo}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={evo.recarregar} tintColor={Cores.verde} />}>
+        refreshControl={<RefreshControl refreshing={false} onRefresh={evo.recarregar} tintColor={Cores.verdeTexto} />}>
         <Texto variante="titulo" style={{ paddingTop: Espaco.sm }}>
           Evolução
         </Texto>
 
         <View style={estilos.resumo}>
           <View style={{ flex: 1 }}>
-            <Texto variante="numero" cor={Cores.verde}>
+            <Texto variante="numero" cor={Cores.verdeTexto}>
               {evo.treinosNoMes}
             </Texto>
             <Texto variante="legenda">{evo.treinosNoMes === 1 ? 'treino' : 'treinos'} este mês</Texto>
@@ -57,7 +57,7 @@ export default function Evolucao() {
         </View>
 
         {evo.carregando ? (
-          <ActivityIndicator color={Cores.verde} style={{ paddingVertical: Espaco.xl }} />
+          <ActivityIndicator color={Cores.verdeTexto} style={{ paddingVertical: Espaco.xl }} />
         ) : !atual ? (
           <View style={estilos.cartao}>
             <Texto variante="corpo">Seu gráfico aparece aqui.</Texto>
@@ -91,7 +91,7 @@ export default function Evolucao() {
                   </Texto>
                 </View>
                 {diferenca !== 0 ? (
-                  <Texto variante="subtitulo" cor={diferenca > 0 ? Cores.verde : Cores.perigo}>
+                  <Texto variante="subtitulo" cor={diferenca > 0 ? Cores.verdeTexto : Cores.perigo}>
                     {diferenca > 0 ? '+' : ''}
                     {(Math.round(diferenca * 10) / 10).toLocaleString('pt-BR')} kg
                   </Texto>
@@ -135,7 +135,7 @@ export default function Evolucao() {
                 .join(' ') || '🔒'}
             </Texto>
           </View>
-          <Texto variante="subtitulo" cor={Cores.verde}>
+          <Texto variante="subtitulo" cor={Cores.verdeTexto}>
             ›
           </Texto>
         </Pressable>
@@ -147,7 +147,7 @@ export default function Evolucao() {
             </Texto>
             <Texto variante="legenda">Todos os treinos feitos, de qualquer modalidade. Dá para compartilhar de novo.</Texto>
           </View>
-          <Texto variante="subtitulo" cor={Cores.verde}>
+          <Texto variante="subtitulo" cor={Cores.verdeTexto}>
             ›
           </Texto>
         </Pressable>
@@ -167,7 +167,7 @@ export default function Evolucao() {
                     <Texto variante="corpo">{r.exercicio}</Texto>
                     <Texto variante="legenda">{textoQuando(r.quando)}</Texto>
                   </View>
-                  <Texto variante="numero" cor={Cores.verde} style={{ fontSize: 28, lineHeight: 30 }}>
+                  <Texto variante="numero" cor={Cores.verdeTexto} style={{ fontSize: 28, lineHeight: 30 }}>
                     {textoKg(r.valorKg)}
                   </Texto>
                 </View>

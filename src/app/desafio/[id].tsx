@@ -67,7 +67,7 @@ export default function TelaDesafio() {
     return (
       <SafeAreaView style={estilos.tela}>
         <BarraTopo titulo="Desafio" />
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -92,9 +92,9 @@ export default function TelaDesafio() {
       <BarraTopo titulo="Desafio" />
       <ScrollView
         contentContainerStyle={estilos.conteudo}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verde} />}>
+        refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verdeTexto} />}>
         <View style={{ gap: 4 }}>
-          <Texto variante="rotulo" cor={s === 'valendo' ? Cores.verde : Cores.textoSecundario}>
+          <Texto variante="rotulo" cor={s === 'valendo' ? Cores.verdeTexto : Cores.textoSecundario}>
             {s === 'valendo' ? 'VALENDO' : s === 'em-breve' ? 'EM BREVE' : 'ENCERRADO'}
             {d.modalidade ? ` · ${infoModalidade(d.modalidade).nome.toUpperCase()}` : ' · QUALQUER TREINO'}
           </Texto>
@@ -106,7 +106,7 @@ export default function TelaDesafio() {
 
         <View style={estilos.meta}>
           <Texto variante="rotulo">META</Texto>
-          <Texto variante="display" cor={Cores.verde} style={{ fontSize: 56, lineHeight: 58 }}>
+          <Texto variante="display" cor={Cores.verdeTexto} style={{ fontSize: 56, lineHeight: 58 }}>
             {textoMeta(d.medida, d.meta).toUpperCase()}
           </Texto>
           <Texto variante="legenda">
@@ -117,7 +117,7 @@ export default function TelaDesafio() {
 
         {d.entrei ? (
           <View style={[estilos.meta, completou && { borderColor: Cores.verde }]}>
-            <Texto variante="rotulo" cor={completou ? Cores.verde : Cores.textoSecundario}>
+            <Texto variante="rotulo" cor={completou ? Cores.verdeTexto : Cores.textoSecundario}>
               {completou ? 'DESAFIO CONCLUÍDO ✓' : 'SEU PROGRESSO'}
             </Texto>
             <Texto variante="numero" style={{ fontSize: 40, lineHeight: 42 }}>

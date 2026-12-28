@@ -21,7 +21,7 @@ export default function Treinar() {
       <ScrollView
         contentContainerStyle={estilos.conteudo}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={dados.recarregar} tintColor={Cores.verde} />}>
+        refreshControl={<RefreshControl refreshing={false} onRefresh={dados.recarregar} tintColor={Cores.verdeTexto} />}>
         <Texto variante="titulo" style={{ paddingTop: Espaco.sm }}>
           Treinar
         </Texto>
@@ -38,7 +38,7 @@ export default function Treinar() {
                 {dados.plano.fim ? ` · vence ${dados.plano.fim.toLocaleDateString('pt-BR')}` : ''}
               </Texto>
               {dados.plano.observacao ? (
-                <Texto variante="legenda" cor={Cores.verde}>
+                <Texto variante="legenda" cor={Cores.verdeTexto}>
                   {dados.plano.observacao}
                 </Texto>
               ) : null}
@@ -49,7 +49,7 @@ export default function Treinar() {
             {dados.plano ? (
               dados.plano.proprio ? (
                 <Pressable onPress={() => router.push(`/meu-plano/${dados.plano!.id}`)} hitSlop={8}>
-                  <Texto variante="legenda" cor={Cores.verde}>
+                  <Texto variante="legenda" cor={Cores.verdeTexto}>
                     Editar meu treino
                   </Texto>
                 </Pressable>
@@ -60,7 +60,7 @@ export default function Treinar() {
           </View>
 
           {dados.carregando ? (
-            <ActivityIndicator color={Cores.verde} style={{ paddingVertical: Espaco.xl }} />
+            <ActivityIndicator color={Cores.verdeTexto} style={{ paddingVertical: Espaco.xl }} />
           ) : !dados.plano ? (
             <View style={estilos.vazio}>
               <Texto variante="corpo">Você ainda não tem treino montado.</Texto>

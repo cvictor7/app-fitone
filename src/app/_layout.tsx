@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, Stack, ThemeProvider, router, useSegments } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -7,7 +7,7 @@ import { View } from 'react-native';
 
 import { AlertaWebHost, instalarAlertaWeb } from '@/components/alerta-web';
 import { InstalarApp } from '@/components/instalar-app';
-import { ArquivosDeFonte, Cores } from '@/constants/theme';
+import { ArquivosDeFonte, Cores, TemaAtual } from '@/constants/theme';
 import { useSincronizarFila } from '@/lib/fila-envio';
 import { ProvedorSessao, useSessao } from '@/lib/sessao';
 
@@ -17,10 +17,11 @@ SplashScreen.preventAutoHideAsync();
 // versão web: o Alert do React Native não funciona no navegador; troca por uma caixinha própria
 instalarAlertaWeb();
 
+const Base = TemaAtual === 'claro' ? DefaultTheme : DarkTheme;
 const TemaFitOne = {
-  ...DarkTheme,
+  ...Base,
   colors: {
-    ...DarkTheme.colors,
+    ...Base.colors,
     primary: Cores.verde,
     background: Cores.fundo,
     card: Cores.fundo,
@@ -35,7 +36,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={TemaFitOne}>
-      <StatusBar style="light" />
+      <StatusBar style={TemaAtual === 'claro' ? 'dark' : 'light'} />
       <ProvedorSessao>
         <View style={{ flex: 1 }}>
           <Navegacao />

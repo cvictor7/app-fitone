@@ -176,7 +176,7 @@ export function CheckinAdmin({ gymId }: { gymId: string }) {
             App Fit One → Hoje → Fazer check-in
           </Texto>
         </View>
-        <Texto variante="legenda" cor={config.latitude != null ? Cores.verde : Cores.amarelo}>
+        <Texto variante="legenda" cor={config.latitude != null ? Cores.verdeTexto : Cores.amarelo}>
           {config.latitude != null
             ? '● Local da academia marcado: só vale check-in a até 300 m.'
             : '● Local não marcado: o QR funciona de qualquer lugar. Marque estando na academia.'}

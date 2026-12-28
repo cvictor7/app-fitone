@@ -85,7 +85,7 @@ export function CardPublicacao({ p, aoCurtir, aoRemover, aoComentar, podeRemover
           onPress={() => aoCurtir(p)}
           hitSlop={10}
           style={[estilos.boa, p.euCurti && { backgroundColor: Cores.verde, borderColor: Cores.verde }]}>
-          <IconeFogo cor={p.euCurti ? Cores.preto : Cores.verde} cheio={p.euCurti} tamanho={18} />
+          <IconeFogo cor={p.euCurti ? Cores.preto : Cores.verdeTexto} cheio={p.euCurti} tamanho={18} />
           <Texto variante="corpo" cor={p.euCurti ? Cores.preto : Cores.texto} style={{ fontFamily: 'Archivo_600SemiBold' }}>
             Boa!
           </Texto>

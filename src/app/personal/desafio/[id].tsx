@@ -71,7 +71,7 @@ export default function EditorDesafio() {
     return (
       <SafeAreaView style={estilos.tela}>
         <BarraTopo titulo="Desafio" />
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -208,7 +208,7 @@ export default function EditorDesafio() {
               <Opcao key={t} texto={t} ativo={d.fim === iso} onPress={() => mudar({ fim: iso })} />
             ))}
           </View>
-          <Texto variante="subtitulo" cor={Cores.verde} style={{ marginTop: Espaco.xs }}>
+          <Texto variante="subtitulo" cor={Cores.verdeTexto} style={{ marginTop: Espaco.xs }}>
             {dataBR(d.inicio)} até {dataBR(d.fim)}
           </Texto>
         </View>

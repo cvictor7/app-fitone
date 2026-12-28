@@ -95,7 +95,7 @@ export default function Alunos() {
       <ScrollView
         contentContainerStyle={estilos.conteudo}
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verde} />}>
+        refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verdeTexto} />}>
         <View style={estilos.topo}>
           <Texto variante="titulo">Alunos</Texto>
           <Pressable onPress={convidar} style={estilos.pilula}>
@@ -121,7 +121,7 @@ export default function Alunos() {
         </ScrollView>
 
         {alunos === null ? (
-          <ActivityIndicator color={Cores.verde} style={{ paddingVertical: Espaco.xl }} />
+          <ActivityIndicator color={Cores.verdeTexto} style={{ paddingVertical: Espaco.xl }} />
         ) : erro ? (
           <Texto variante="corpo" cor={Cores.perigo}>
             {erro}
@@ -147,7 +147,7 @@ export default function Alunos() {
                     <Texto variante="corpo">
                       {a.nome}
                       {naoLidas[a.id] ? (
-                        <Texto variante="legenda" cor={Cores.verde} style={{ fontFamily: 'Archivo_700Bold' }}>
+                        <Texto variante="legenda" cor={Cores.verdeTexto} style={{ fontFamily: 'Archivo_700Bold' }}>
                           {`  ● ${naoLidas[a.id]} ${naoLidas[a.id] === 1 ? 'mensagem' : 'mensagens'}`}
                         </Texto>
                       ) : null}

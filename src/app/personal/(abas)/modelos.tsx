@@ -59,7 +59,7 @@ export default function Modelos() {
     <SafeAreaView style={estilos.tela} edges={['top']}>
       <ScrollView
         contentContainerStyle={estilos.conteudo}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verde} />}>
+        refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verdeTexto} />}>
         <View style={estilos.topo}>
           <Texto variante="titulo">Modelos</Texto>
           <Pressable onPress={() => router.push('/personal/plano/modelo')} style={estilos.pilula}>
@@ -71,7 +71,7 @@ export default function Modelos() {
         <Texto variante="legenda">Planos prontos para montar o treino de um aluno em 1 minuto.</Texto>
 
         {modelos === null ? (
-          <ActivityIndicator color={Cores.verde} style={{ paddingVertical: Espaco.xl }} />
+          <ActivityIndicator color={Cores.verdeTexto} style={{ paddingVertical: Espaco.xl }} />
         ) : modelos.length === 0 ? (
           <View style={estilos.cartao}>
             <Texto variante="corpo">Nenhum modelo ainda.</Texto>

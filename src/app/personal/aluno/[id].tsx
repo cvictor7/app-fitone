@@ -111,7 +111,7 @@ export default function FichaAluno() {
     return (
       <SafeAreaView style={estilos.tela}>
         <BarraTopo titulo="Aluno" />
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -185,7 +185,7 @@ export default function FichaAluno() {
             <View style={estilos.lista}>
               {ativo.treinos.map((t, i) => (
                 <View key={t.letra} style={[estilos.linha, i > 0 && estilos.separador]}>
-                  <Texto variante="numero" cor={Cores.verde} style={{ width: 30, fontSize: 30, lineHeight: 32 }}>
+                  <Texto variante="numero" cor={Cores.verdeTexto} style={{ width: 30, fontSize: 30, lineHeight: 32 }}>
                     {t.letra}
                   </Texto>
                   <Texto variante="corpo" style={{ flex: 1 }}>

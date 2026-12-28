@@ -148,7 +148,7 @@ export default function ModoTreino() {
   if (!treino) {
     return (
       <SafeAreaView style={estilos.tela}>
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 120 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 120 }} />
         {!dados.carregando && iniciou.current && !dados.plano?.treinos.some((t) => t.id === treinoId) ? (
           <Texto variante="corpo" style={{ textAlign: 'center', marginTop: Espaco.lg }}>
             Treino não encontrado.
@@ -370,7 +370,7 @@ export default function ModoTreino() {
           {treino.rotulo ?? `Treino ${treino.letra}`} · {mmss(tempo)}
         </Texto>
         <Pressable onPress={concluir} hitSlop={12} style={[estilos.topoLado, { alignItems: 'flex-end' }]} disabled={salvando}>
-          <Texto variante="corpo" cor={Cores.verde} style={{ fontFamily: Fontes.textoSemi }}>
+          <Texto variante="corpo" cor={Cores.verdeTexto} style={{ fontFamily: Fontes.textoSemi }}>
             Concluir
           </Texto>
         </Pressable>
@@ -395,7 +395,7 @@ export default function ModoTreino() {
 
           {treino.observacaoTreino ? (
             <View style={estilos.cardio}>
-              <Texto variante="rotulo" cor={Cores.verde}>
+              <Texto variante="rotulo" cor={Cores.verdeTexto}>
                 ORIENTAÇÃO DO DIA
               </Texto>
               <Texto variante="corpo">{treino.observacaoTreino}</Texto>
@@ -438,7 +438,7 @@ export default function ModoTreino() {
                       {e.grupo} · {e.series.length} × {e.repsMin === e.repsMax ? e.repsMin : `${e.repsMin}–${e.repsMax}`}
                     </Texto>
                   </View>
-                  <Texto variante="legenda" cor={completo ? Cores.verde : feitas > 0 ? Cores.amarelo : Cores.textoApagado}>
+                  <Texto variante="legenda" cor={completo ? Cores.verdeTexto : feitas > 0 ? Cores.amarelo : Cores.textoApagado}>
                     {feitas}/{e.series.length}
                   </Texto>
                 </Pressable>
@@ -464,7 +464,7 @@ export default function ModoTreino() {
                         Meta: {ex.repsMin === ex.repsMax ? ex.repsMin : `${ex.repsMin} a ${ex.repsMax}`} reps · descanso {ex.descansoS} s
                       </Texto>
                       {ex.observacao ? (
-                        <Texto variante="corpo" cor={Cores.verde}>
+                        <Texto variante="corpo" cor={Cores.verdeTexto}>
                           {ex.observacao}
                         </Texto>
                       ) : null}
@@ -564,7 +564,7 @@ export default function ModoTreino() {
 
                     <View style={estilos.linhaSeries}>
                       <Pressable onPress={adicionarSerie} hitSlop={8}>
-                        <Texto variante="corpo" cor={Cores.verde}>
+                        <Texto variante="corpo" cor={Cores.verdeTexto}>
                           + Adicionar série
                         </Texto>
                       </Pressable>
@@ -618,7 +618,7 @@ export default function ModoTreino() {
                 <Texto variante="subtitulo">+15</Texto>
               </Pressable>
               <Pressable onPress={pularDescanso} style={[estilos.botaoDescanso, { width: 72 }]}>
-                <Texto variante="subtitulo" cor={Cores.verde}>
+                <Texto variante="subtitulo" cor={Cores.verdeTexto}>
                   Pular
                 </Texto>
               </Pressable>
@@ -713,7 +713,7 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   chipLista: { width: 'auto', paddingHorizontal: 12 },
-  chipFeito: { backgroundColor: '#1d2b10', borderColor: '#2c4a12' },
+  chipFeito: { backgroundColor: Cores.verdeSuave, borderColor: Cores.verdeSuaveBorda },
   chipAtual: { backgroundColor: Cores.verde, borderColor: Cores.verde },
   progresso: { height: 4, backgroundColor: Cores.superficieAlta, marginHorizontal: Espaco.md, borderRadius: 2, overflow: 'hidden' },
   progressoCheio: { height: '100%', backgroundColor: Cores.verde },

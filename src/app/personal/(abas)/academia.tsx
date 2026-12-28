@@ -371,7 +371,7 @@ export default function PainelAcademia() {
           <RefreshControl
             refreshing={false}
             onRefresh={carregar}
-            tintColor={Cores.verde}
+            tintColor={Cores.verdeTexto}
           />
         }
       >
@@ -387,7 +387,7 @@ export default function PainelAcademia() {
 
         {!painel ? (
           <ActivityIndicator
-            color={Cores.verde}
+            color={Cores.verdeTexto}
             style={{ marginTop: Espaco.xl }}
           />
         ) : (
@@ -397,7 +397,7 @@ export default function PainelAcademia() {
               <Numero
                 n={painel.novos30d}
                 r="novos em 30 dias"
-                cor={Cores.verde}
+                cor={Cores.verdeTexto}
               />
               <Numero n={painel.ativos7d} r="treinaram em 7 dias" />
               <Numero n={painel.treinos7d} r="treinos em 7 dias" />
@@ -437,7 +437,7 @@ export default function PainelAcademia() {
                 ))}
                 {sumidos.length > 5 ? (
                   <Pressable onPress={() => setVerTodosSumidos((v) => !v)} hitSlop={8}>
-                    <Texto variante="corpo" cor={Cores.verde}>
+                    <Texto variante="corpo" cor={Cores.verdeTexto}>
                       {verTodosSumidos ? "Mostrar menos" : `Ver todos (${sumidos.length})`}
                     </Texto>
                   </Pressable>
@@ -468,7 +468,7 @@ export default function PainelAcademia() {
                 itens={[1, 2, 3, 4, 5, 6, 0].map((d) => ({
                   rotulo: DIAS[d],
                   valor: painel.porDia[d],
-                  cor: Cores.verde,
+                  cor: Cores.verdeTexto,
                 }))}
               />
             </View>
@@ -592,7 +592,7 @@ export default function PainelAcademia() {
                   m.papel === "admin"
                     ? Cores.amarelo
                     : m.papel === "personal"
-                      ? Cores.verde
+                      ? Cores.verdeTexto
                       : Cores.textoApagado
                 }
               >
@@ -636,7 +636,7 @@ export default function PainelAcademia() {
           <Texto variante="rotulo">CÓDIGO PARA ENTRAR NA ACADEMIA</Texto>
           <Texto
             variante="display"
-            cor={Cores.verde}
+            cor={Cores.verdeTexto}
             style={{ fontSize: 44, lineHeight: 46 }}
           >
             {codigo || "—"}

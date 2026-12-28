@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IconeSeta } from '@/components/icones';
 import { Texto } from '@/components/texto';
-import { Cores, Espaco, Raio } from '@/constants/theme';
+import { Cores, Espaco, Fontes, PodeTrocarTema, Raio, TemaAtual, trocarTema, type Tema } from '@/constants/theme';
 import { useDadosAluno } from '@/lib/dados';
 import { useSessao } from '@/lib/sessao';
 
@@ -92,6 +92,34 @@ export function TelaPerfil() {
           ))}
         </View>
 
+        {PodeTrocarTema ? (
+          <View style={{ gap: Espaco.sm }}>
+            <Texto variante="rotulo">APARÊNCIA</Texto>
+            <View style={estilos.temas}>
+              {(['escuro', 'claro'] as Tema[]).map((t) => {
+                const ativo = TemaAtual === t;
+                return (
+                  <Pressable
+                    key={t}
+                    accessibilityRole="button"
+                    aria-selected={ativo}
+                    onPress={() => {
+                      if (!ativo) trocarTema(t);
+                    }}
+                    style={[estilos.tema, ativo && estilos.temaAtivo]}>
+                    <View style={[estilos.amostra, { backgroundColor: t === 'claro' ? '#F3F4F1' : '#0A0A0A' }]}>
+                      <View style={estilos.amostraVerde} />
+                    </View>
+                    <Texto variante="corpo" cor={ativo ? Cores.preto : Cores.texto} style={{ fontFamily: Fontes.textoSemi }}>
+                      {t === 'claro' ? 'Claro' : 'Escuro'}
+                    </Texto>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+
         <Pressable
           accessibilityRole="button"
           onPress={confirmarSaida}
@@ -110,6 +138,28 @@ export function TelaPerfil() {
 }
 
 const estilos = StyleSheet.create({
+  temas: { flexDirection: 'row', gap: Espaco.sm },
+  tema: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Espaco.sm,
+    padding: Espaco.sm + 2,
+    borderRadius: Raio.pilula,
+    backgroundColor: Cores.superficie,
+  },
+  temaAtivo: { backgroundColor: Cores.verde },
+  amostra: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#8A8F8A',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+  },
+  amostraVerde: { width: 36, height: 12, backgroundColor: '#70E000' },
   tela: { flex: 1, backgroundColor: Cores.fundo },
   conteudo: { paddingHorizontal: Espaco.lg - 4, paddingBottom: Espaco.xl, gap: Espaco.lg },
   cabecalho: { flexDirection: 'row', alignItems: 'center', gap: Espaco.md, paddingTop: Espaco.md },
@@ -126,7 +176,7 @@ const estilos = StyleSheet.create({
   separador: { borderTopWidth: 1, borderTopColor: Cores.borda },
   sair: {
     minHeight: 56,
-    borderRadius: Raio.md,
+    borderRadius: Raio.pilula,
     borderWidth: 1.5,
     borderColor: Cores.borda,
     alignItems: 'center',

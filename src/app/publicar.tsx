@@ -44,7 +44,7 @@ export default function Publicar() {
         </Texto>
 
         {lista === null ? (
-          <ActivityIndicator color={Cores.verde} style={{ marginTop: Espaco.xl }} />
+          <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: Espaco.xl }} />
         ) : lista.length === 0 ? (
           <View style={{ gap: Espaco.md, marginTop: Espaco.lg }}>
             <Texto variante="subtitulo">Nenhum treino nos últimos 14 dias</Texto>
@@ -69,7 +69,7 @@ export default function Publicar() {
                     {textoQuando(i.data)} · {textoDuracao(i.duracaoS)}
                   </Texto>
                 </View>
-                <Texto variante="rotulo" cor={i.publicado ? Cores.verde : Cores.texto}>
+                <Texto variante="rotulo" cor={i.publicado ? Cores.verdeTexto : Cores.texto}>
                   {i.publicado ? 'PUBLICADO ✓' : 'PUBLICAR ›'}
                 </Texto>
               </Pressable>

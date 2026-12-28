@@ -206,7 +206,7 @@ export function TelaComunidade({ lado }: { lado: Lado }) {
         setAtualizando(true);
         recarregar();
       }}
-      tintColor={Cores.verde}
+      tintColor={Cores.verdeTexto}
     />
   );
 
@@ -214,7 +214,7 @@ export function TelaComunidade({ lado }: { lado: Lado }) {
     return (
       <SafeAreaView style={estilos.tela} edges={['top']}>
         <View style={estilos.conteudo}>{cabecalho}</View>
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 60 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 60 }} />
       </SafeAreaView>
     );
   }
@@ -313,7 +313,7 @@ function LinhaDoRanking({ r, posicao }: { r: LinhaRanking; posicao: number }) {
   const podio = posicao <= 3;
   return (
     <View style={[estilos.linha, r.eu && { borderColor: Cores.verde }]}>
-      <Texto variante="numero" cor={podio ? Cores.verde : Cores.textoApagado} style={{ width: 36, fontSize: 28, lineHeight: 30 }}>
+      <Texto variante="numero" cor={podio ? Cores.verdeTexto : Cores.textoApagado} style={{ width: 36, fontSize: 28, lineHeight: 30 }}>
         {posicao}
       </Texto>
       <Avatar nome={r.autor} tamanho={36} />

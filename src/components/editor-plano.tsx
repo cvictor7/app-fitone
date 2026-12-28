@@ -108,7 +108,7 @@ export function EditorPlano({ id, aluno, modo }: Props) {
     return (
       <SafeAreaView style={estilos.tela}>
         <BarraTopo titulo="Plano" />
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -222,7 +222,7 @@ export function EditorPlano({ id, aluno, modo }: Props) {
         titulo={ehAluno ? 'Meu treino' : ehModelo ? 'Modelo' : `Plano · ${nomeAluno.split(' ')[0] ?? ''}`}
         direita={
           <Pressable onPress={salvar} disabled={salvando} hitSlop={10}>
-            <Texto variante="corpo" cor={Cores.verde} style={{ fontFamily: Fontes.textoSemi }}>
+            <Texto variante="corpo" cor={Cores.verdeTexto} style={{ fontFamily: Fontes.textoSemi }}>
               {salvando ? '...' : 'Salvar'}
             </Texto>
           </Pressable>
@@ -280,7 +280,7 @@ export function EditorPlano({ id, aluno, modo }: Props) {
             ))}
             {plano.treinos.length < 8 ? (
               <Pressable onPress={adicionarTreino} style={estilos.aba}>
-                <Texto variante="subtitulo" cor={Cores.verde} style={{ fontSize: 18 }}>
+                <Texto variante="subtitulo" cor={Cores.verdeTexto} style={{ fontSize: 18 }}>
                   + Treino
                 </Texto>
               </Pressable>

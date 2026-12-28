@@ -5,9 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BarraTopo } from '@/components/barra-topo';
 import { HistoricoDoTreino } from '@/components/historico-treino';
 import { useSessao } from '@/lib/sessao';
-import { Botao } from '@/components/botao';
+import { BotaoSeta } from '@/components/botao';
 import { Texto } from '@/components/texto';
-import { Cores, Espaco, Raio } from '@/constants/theme';
+import { Cores, Espaco, Raio, fundoModalidade } from '@/constants/theme';
 import { blocosParaTexto, deEstacoes } from '@/lib/blocos';
 import { resumoTreino, rotaComecar, textoKg, textoQuando, textoReps, useDadosAluno } from '@/lib/dados';
 import { infoModalidade } from '@/constants/theme';
@@ -25,7 +25,7 @@ export default function PreviaTreino() {
     return (
       <SafeAreaView style={estilos.tela}>
         <BarraTopo />
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: Espaco.xxl }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: Espaco.xxl }} />
       </SafeAreaView>
     );
   }
@@ -107,7 +107,7 @@ export default function PreviaTreino() {
                   {e.series} × {textoReps(e)} · {textoKg(e.cargaSugeridaKg)} · descanso {e.descansoS} s
                 </Texto>
                 {e.observacao ? (
-                  <Texto variante="legenda" cor={Cores.verde}>
+                  <Texto variante="legenda" cor={Cores.verdeTexto}>
                     {e.observacao}
                   </Texto>
                 ) : null}
@@ -130,9 +130,10 @@ export default function PreviaTreino() {
       </ScrollView>
 
       <View style={estilos.rodape}>
-        <Botao
+        <BotaoSeta
           titulo="Começar treino"
-          cor={info.cor}
+          fundo={fundoModalidade(treino.modalidade)}
+          destaque={Cores.preto}
           onPress={() => router.push(rotaComecar(treino) as any)}
         />
       </View>

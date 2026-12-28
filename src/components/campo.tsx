@@ -7,8 +7,8 @@ export function Campo({ style, ...resto }: TextInputProps) {
   return (
     <TextInput
       placeholderTextColor={Cores.textoApagado}
-      selectionColor={Cores.verde}
-      cursorColor={Cores.verde}
+      selectionColor={Cores.verdeTexto}
+      cursorColor={Cores.verdeTexto}
       style={[estilos.campo, style]}
       {...resto}
     />

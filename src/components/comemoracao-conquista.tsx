@@ -33,7 +33,7 @@ export function ComemoracaoConquista({ verificar }: { verificar: boolean }) {
       <View style={estilos.fundo}>
         {atual ? (
           <View style={estilos.cartao}>
-            <Texto variante="rotulo" cor={Cores.verde}>
+            <Texto variante="rotulo" cor={Cores.verdeTexto}>
               NOVA CONQUISTA
             </Texto>
             <Texto style={{ fontSize: 96, lineHeight: 110 }}>{atual.emoji}</Texto>

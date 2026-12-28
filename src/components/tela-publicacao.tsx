@@ -116,7 +116,7 @@ export function TelaPublicacao({ id }: { id: string }) {
     return (
       <SafeAreaView style={estilos.tela}>
         <BarraTopo titulo="Treino" />
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }

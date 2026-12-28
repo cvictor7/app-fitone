@@ -55,7 +55,7 @@ export default function Historico() {
       </View>
 
       {itens === null ? (
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: Espaco.xl }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: Espaco.xl }} />
       ) : (
         <SectionList
           sections={secoes}

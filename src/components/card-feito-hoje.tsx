@@ -20,7 +20,7 @@ export function CardFeitoHoje({ sessaoId, letra, nome }: Props) {
   if (!r) {
     return (
       <View style={[estilos.card, { alignItems: 'center', paddingVertical: Espaco.xl }]}>
-        <ActivityIndicator color={Cores.verde} />
+        <ActivityIndicator color={Cores.verdeTexto} />
       </View>
     );
   }
@@ -106,7 +106,6 @@ const estilos = StyleSheet.create({
   card: {
     backgroundColor: Cores.superficie,
     borderRadius: Raio.lg,
-    borderLeftWidth: 4,
     padding: Espaco.md + 4,
     gap: Espaco.md,
     overflow: 'hidden',

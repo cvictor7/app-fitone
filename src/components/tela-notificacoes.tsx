@@ -41,9 +41,9 @@ export function TelaNotificacoes({ lado }: { lado: 'aluno' | 'personal' }) {
       <BarraTopo titulo="Notificações" />
       <ScrollView
         contentContainerStyle={estilos.conteudo}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verde} />}>
+        refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verdeTexto} />}>
         {lista === null ? (
-          <ActivityIndicator color={Cores.verde} style={{ marginTop: Espaco.xl }} />
+          <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: Espaco.xl }} />
         ) : lista.length === 0 ? (
           <View style={{ alignItems: 'center', gap: Espaco.sm, paddingVertical: Espaco.xxl }}>
             <Texto variante="subtitulo">Nada por aqui ainda</Texto>

@@ -658,7 +658,7 @@ export default function Timer() {
             Esta estação: {mmss(tempoParte)}
           </Texto>
         ) : cfg.modo === 'janela' ? (
-          <Texto variante="subtitulo" style={{ textAlign: 'center' }} cor={janelaFeita !== undefined ? Cores.verde : Cores.texto}>
+          <Texto variante="subtitulo" style={{ textAlign: 'center' }} cor={janelaFeita !== undefined ? Cores.verdeTexto : Cores.texto}>
             {janelaFeita !== undefined ? `Feito em ${mmss(janelaFeita)} · descansa` : 'Tempo desta estação'}
           </Texto>
         ) : cfg.modo === 'amrap' ? (

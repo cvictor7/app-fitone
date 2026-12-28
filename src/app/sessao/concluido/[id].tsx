@@ -51,7 +51,7 @@ export default function TreinoConcluido() {
   if (!resumo) {
     return (
       <SafeAreaView style={estilos.tela}>
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 160 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 160 }} />
       </SafeAreaView>
     );
   }

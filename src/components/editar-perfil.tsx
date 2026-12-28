@@ -70,7 +70,7 @@ export function EditarPerfil() {
           <Campo value={nome} onChangeText={setNome} placeholder="Seu nome completo" autoCapitalize="words" maxLength={60} />
           <Texto variante="legenda">Na comunidade aparece assim: {nomeCurto(nome) || '—'}</Texto>
           {msgNome ? (
-            <Texto variante="legenda" cor={msgNome.ok ? Cores.verde : Cores.perigo}>
+            <Texto variante="legenda" cor={msgNome.ok ? Cores.verdeTexto : Cores.perigo}>
               {msgNome.texto}
             </Texto>
           ) : null}
@@ -88,7 +88,7 @@ export function EditarPerfil() {
           <Campo value={senha} onChangeText={setSenha} placeholder="Nova senha (mínimo 6)" secureTextEntry autoCapitalize="none" />
           <Campo value={senha2} onChangeText={setSenha2} placeholder="Repita a nova senha" secureTextEntry autoCapitalize="none" />
           {msgSenha ? (
-            <Texto variante="legenda" cor={msgSenha.ok ? Cores.verde : Cores.perigo}>
+            <Texto variante="legenda" cor={msgSenha.ok ? Cores.verdeTexto : Cores.perigo}>
               {msgSenha.texto}
             </Texto>
           ) : null}

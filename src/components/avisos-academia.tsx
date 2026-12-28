@@ -29,7 +29,7 @@ export function AvisosAcademia() {
       {avisos.map((a) => (
         <View key={a.id} style={estilos.aviso}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Texto variante="rotulo" cor={Cores.verde}>
+            <Texto variante="rotulo" cor={Cores.verdeTexto}>
               AVISO DA FIT ONE
             </Texto>
             <Texto variante="corpo" style={{ fontFamily: 'Archivo_600SemiBold' }}>

@@ -143,7 +143,7 @@ export default function EditarExercicio() {
     return (
       <SafeAreaView style={estilos.tela}>
         <BarraTopo titulo="Exercício" />
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -156,7 +156,7 @@ export default function EditarExercicio() {
         titulo={novo ? 'Novo exercício' : 'Exercício'}
         direita={
           <Pressable onPress={salvar} disabled={salvando} hitSlop={10}>
-            <Texto variante="corpo" cor={Cores.verde} style={{ fontFamily: Fontes.textoSemi }}>
+            <Texto variante="corpo" cor={Cores.verdeTexto} style={{ fontFamily: Fontes.textoSemi }}>
               {salvando ? '...' : 'Salvar'}
             </Texto>
           </Pressable>
@@ -168,7 +168,7 @@ export default function EditarExercicio() {
           <View style={estilos.caixaVideo}>
             {enviando ? (
               <View style={{ alignItems: 'center', gap: Espaco.sm }}>
-                <ActivityIndicator color={Cores.verde} />
+                <ActivityIndicator color={Cores.verdeTexto} />
                 <Texto variante="legenda">Enviando vídeo...</Texto>
               </View>
             ) : videoUrl ? (

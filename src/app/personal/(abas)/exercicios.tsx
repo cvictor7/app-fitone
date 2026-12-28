@@ -69,7 +69,7 @@ export default function Exercicios() {
       </View>
 
       {todos === null ? (
-        <ActivityIndicator color={Cores.verde} style={{ marginTop: Espaco.xl }} />
+        <ActivityIndicator color={Cores.verdeTexto} style={{ marginTop: Espaco.xl }} />
       ) : (
         <FlatList
           data={visiveis}

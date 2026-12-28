@@ -130,7 +130,7 @@ export function PublicarTreino({ sessaoId, rotulo }: { sessaoId: string; rotulo:
   if (estado === 'carregando') {
     return (
       <View style={estilos.caixa}>
-        <ActivityIndicator color={Cores.verde} />
+        <ActivityIndicator color={Cores.verdeTexto} />
       </View>
     );
   }
@@ -153,7 +153,7 @@ export function PublicarTreino({ sessaoId, rotulo }: { sessaoId: string; rotulo:
   if (estado === 'publicado') {
     return (
       <View style={[estilos.caixa, { borderColor: Cores.verde }]}>
-        <Texto variante="rotulo" cor={Cores.verde}>
+        <Texto variante="rotulo" cor={Cores.verdeTexto}>
           NA COMUNIDADE ✓
         </Texto>
         {fotoNoAr ? <Image source={{ uri: fotoNoAr }} style={estilos.foto} resizeMode="cover" /> : null}
@@ -161,7 +161,7 @@ export function PublicarTreino({ sessaoId, rotulo }: { sessaoId: string; rotulo:
           A galera da Fit One já pode ver e mandar um "Boa!".
         </Texto>
         {mexendoFoto ? (
-          <ActivityIndicator color={Cores.verde} />
+          <ActivityIndicator color={Cores.verdeTexto} />
         ) : fotoNoAr ? (
           <Pressable onPress={tirarFotoPublicada} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
             <Texto variante="corpo" cor={Cores.textoSecundario} style={{ textDecorationLine: 'underline' }}>
