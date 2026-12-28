@@ -90,7 +90,7 @@ export default function Hoje() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={false} onRefresh={dados.recarregar} tintColor={Cores.verdeTexto} />}>
         {/* ===== Bloco do topo ===== */}
-        <View style={[estilos.topo, { backgroundColor: fundoTopo, paddingTop: insets.top + Espaco.sm }]}>
+        <View style={[estilos.topo, { backgroundColor: fundoTopo, paddingTop: insets.top + Espaco.md }]}>
           <View style={estilos.linhaTopo}>
             <Pressable onPress={() => router.push('/perfil')} style={estilos.quem} accessibilityRole="button" accessibilityLabel="Abrir meu perfil">
               <View style={estilos.inicial}>
