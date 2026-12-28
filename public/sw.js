@@ -2,8 +2,8 @@
 // - Deixa o app "instalável" e é a base das notificações (push).
 // - Abre rápido: os arquivos do app (/_expo/static e /assets) têm o "código" da versão no nome,
 //   então ficam guardados no celular e não são baixados de novo. Versão nova = nome novo.
-// - A página (index.html) sempre tenta a rede primeiro, para pegar a versão mais nova; sem internet,
-//   usa a última guardada (o app abre mesmo offline).
+// - A página (index.html) abre na hora com a cópia guardada e a versão nova é baixada por trás
+//   (aparece na próxima vez que abrir). Sem cópia guardada, vai na rede.
 
 const CACHE = 'fitone-v1';
 
@@ -40,17 +40,17 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // páginas: rede primeiro, cache se estiver sem internet
+  // páginas: cópia guardada na hora + atualiza por trás
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req)
-        .then((r) => {
-          const copia = r.clone();
-          caches.open(CACHE).then((c) => c.put('/index.html', copia));
-          return r;
-        })
-        .catch(() => caches.match('/index.html')),
-    );
+    const daRede = fetch(req, { cache: 'no-store' }).then((r) => {
+      if (r.ok) {
+        const copia = r.clone();
+        caches.open(CACHE).then((c) => c.put('/index.html', copia));
+      }
+      return r;
+    });
+    e.waitUntil(daRede.catch(() => {}));
+    e.respondWith(caches.match('/index.html').then((guardada) => guardada || daRede));
   }
 });
 

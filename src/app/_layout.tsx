@@ -63,7 +63,11 @@ function Navegacao() {
   useSincronizarFila(temAcademia);
 
   useEffect(() => {
-    if (!carregando) SplashScreen.hideAsync();
+    if (!carregando) {
+      SplashScreen.hideAsync();
+      // app web: tira o ícone de abertura que fica atrás do app
+      if (typeof document !== 'undefined') setTimeout(() => document.getElementById('abertura')?.remove(), 300);
+    }
   }, [carregando]);
 
   // Personal cai direto nas abas dele; aluno nunca entra nas telas do personal
