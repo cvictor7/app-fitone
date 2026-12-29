@@ -9,10 +9,12 @@ import { Texto } from '@/components/texto';
 import { Cores, Espaco, Raio } from '@/constants/theme';
 import { listarExercicios, type ExercicioBiblioteca } from '@/lib/personal';
 import { useSessao } from '@/lib/sessao';
+import { useEspacoAbas } from '@/components/barra-abas';
 
 // Personal · biblioteca de exercícios. ▶ = já tem vídeo; ＋ = falta gravar.
 
 export default function Exercicios() {
+  const espacoAbas = useEspacoAbas();
   const { gymId } = useSessao();
   const [todos, setTodos] = useState<ExercicioBiblioteca[] | null>(null);
   const [busca, setBusca] = useState('');
@@ -74,7 +76,7 @@ export default function Exercicios() {
         <FlatList
           data={visiveis}
           keyExtractor={(e) => e.id}
-          contentContainerStyle={estilos.lista}
+          contentContainerStyle={[estilos.lista, { paddingBottom: espacoAbas }]}
           keyboardShouldPersistTaps="handled"
           renderItem={({ item, index }) => (
             <Pressable

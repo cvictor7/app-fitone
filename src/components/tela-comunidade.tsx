@@ -23,6 +23,7 @@ import { listarClubes, type Clube } from '@/lib/clubes';
 import { contarNaoLidas } from '@/lib/notificacoes';
 import { listarDesafios, type Desafio } from '@/lib/desafios';
 import { useSessao } from '@/lib/sessao';
+import { useEspacoAbas } from '@/components/barra-abas';
 
 // Comunidade: treinos que a galera da Fit One publicou, ranking da semana e desafios.
 // A mesma tela serve ao aluno e ao personal/admin (lado "personal"): o personal vê, manda "Boa!",
@@ -33,6 +34,7 @@ type Aba = 'feed' | 'ranking' | 'desafios' | 'clubes';
 type Lado = 'aluno' | 'personal';
 
 export function TelaComunidade({ lado }: { lado: Lado }) {
+  const espacoAbas = useEspacoAbas();
   const { gymId, papel } = useSessao();
   const equipe = lado === 'personal';
   const admin = papel === 'admin';
@@ -225,7 +227,7 @@ export function TelaComunidade({ lado }: { lado: Lado }) {
         <FlatList
           data={feed}
           keyExtractor={(p) => p.id}
-          contentContainerStyle={estilos.conteudo}
+          contentContainerStyle={[estilos.conteudo, { paddingBottom: espacoAbas }]}
           ListHeaderComponent={cabecalho}
           ItemSeparatorComponent={() => <View style={{ height: Espaco.md }} />}
           renderItem={({ item }) => (
@@ -262,7 +264,7 @@ export function TelaComunidade({ lado }: { lado: Lado }) {
         <FlatList
           data={[0]}
           keyExtractor={() => 'clubes'}
-          contentContainerStyle={estilos.conteudo}
+          contentContainerStyle={[estilos.conteudo, { paddingBottom: espacoAbas }]}
           ListHeaderComponent={cabecalho}
           refreshControl={refresh}
           keyboardShouldPersistTaps="handled"
@@ -272,7 +274,7 @@ export function TelaComunidade({ lado }: { lado: Lado }) {
         <FlatList
           data={desafios}
           keyExtractor={(d) => d.id}
-          contentContainerStyle={estilos.conteudo}
+          contentContainerStyle={[estilos.conteudo, { paddingBottom: espacoAbas }]}
           ListHeaderComponent={cabecalho}
           refreshControl={refresh}
           ItemSeparatorComponent={() => <View style={{ height: Espaco.md }} />}
@@ -290,7 +292,7 @@ export function TelaComunidade({ lado }: { lado: Lado }) {
         <FlatList
           data={ranking}
           keyExtractor={(r) => r.autorId}
-          contentContainerStyle={estilos.conteudo}
+          contentContainerStyle={[estilos.conteudo, { paddingBottom: espacoAbas }]}
           ListHeaderComponent={cabecalho}
           refreshControl={refresh}
           ItemSeparatorComponent={() => <View style={{ height: Espaco.sm }} />}

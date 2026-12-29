@@ -8,12 +8,14 @@ import { FolhaOpcoes, type ConteudoFolha } from '@/components/folha-opcoes';
 import { Texto } from '@/components/texto';
 import { Cores, Espaco, Raio } from '@/constants/theme';
 import { listarAlunos, listarModelos, usarModeloEmAluno } from '@/lib/personal';
+import { useEspacoAbas } from '@/components/barra-abas';
 
 // Personal · Modelos: planos prontos para montar o treino de um aluno em 1 minuto.
 
 type Modelo = Awaited<ReturnType<typeof listarModelos>>[number];
 
 export default function Modelos() {
+  const espacoAbas = useEspacoAbas();
   const [modelos, setModelos] = useState<Modelo[] | null>(null);
 
   const carregar = useCallback(async () => {
@@ -58,7 +60,7 @@ export default function Modelos() {
   return (
     <SafeAreaView style={estilos.tela} edges={['top']}>
       <ScrollView
-        contentContainerStyle={estilos.conteudo}
+        contentContainerStyle={[estilos.conteudo, { paddingBottom: espacoAbas }]}
         refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verdeTexto} />}>
         <View style={estilos.topo}>
           <Texto variante="titulo">Modelos</Texto>

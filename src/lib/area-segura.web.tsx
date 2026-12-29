@@ -28,6 +28,17 @@ function medir(): Medidas {
     right: parseFloat(c.paddingRight) || 0,
   };
   d.remove();
+  // App instalado no iPhone: em algumas versões do iOS a tela do app já termina acima da barrinha
+  // de baixo (a altura da janela é menor que a da tela). Aí essa parte já foi descontada.
+  try {
+    const instalado = window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+    if (instalado && window.innerHeight > window.innerWidth) {
+      const sobra = Math.max(0, window.screen.height - window.innerHeight);
+      m.bottom = Math.max(0, m.bottom - sobra);
+    }
+  } catch {
+    // sem essas informações: usa a medida do navegador
+  }
   return m;
 }
 

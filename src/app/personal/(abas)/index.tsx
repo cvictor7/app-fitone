@@ -10,6 +10,7 @@ import { Cores, Espaco, Raio } from '@/constants/theme';
 import { listarConversas } from '@/lib/chat';
 import { DIAS_SUMIU, diasDesde, gerarConvite, listarAlunos, type AlunoResumo } from '@/lib/personal';
 import { useSessao } from '@/lib/sessao';
+import { useEspacoAbas } from '@/components/barra-abas';
 
 // Personal · Alunos: quem sumiu, quem está sem plano, plano vencendo.
 
@@ -28,6 +29,7 @@ function situacao(a: AlunoResumo): { texto: string; cor: string } {
 }
 
 export default function Alunos() {
+  const espacoAbas = useEspacoAbas();
   const { gymId } = useSessao();
   const [alunos, setAlunos] = useState<AlunoResumo[] | null>(null);
   const [erro, setErro] = useState('');
@@ -93,7 +95,7 @@ export default function Alunos() {
   return (
     <SafeAreaView style={estilos.tela} edges={['top']}>
       <ScrollView
-        contentContainerStyle={estilos.conteudo}
+        contentContainerStyle={[estilos.conteudo, { paddingBottom: espacoAbas }]}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} tintColor={Cores.verdeTexto} />}>
         <View style={estilos.topo}>

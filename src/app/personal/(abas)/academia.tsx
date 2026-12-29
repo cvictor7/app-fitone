@@ -45,6 +45,7 @@ import {
 } from "@/lib/academia";
 import { dataBR, hojeISO, somarDias } from "@/lib/desafios";
 import { useSessao } from "@/lib/sessao";
+import { useEspacoAbas } from '@/components/barra-abas';
 
 // Admin · Academia: números da casa (só totais, sem treino individual), avisos e equipe.
 
@@ -117,6 +118,7 @@ function Barras({
 }
 
 export default function PainelAcademia() {
+  const espacoAbas = useEspacoAbas();
   const { gymId } = useSessao();
   const [painel, setPainel] = useState<Painel | null>(null);
   const [avisos, setAvisos] = useState<Aviso[]>([]);
@@ -364,7 +366,7 @@ export default function PainelAcademia() {
   return (
     <SafeAreaView style={estilos.tela} edges={["top"]}>
       <ScrollView
-        contentContainerStyle={estilos.conteudo}
+        contentContainerStyle={[estilos.conteudo, { paddingBottom: espacoAbas }]}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         refreshControl={

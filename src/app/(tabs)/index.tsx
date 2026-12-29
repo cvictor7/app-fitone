@@ -19,6 +19,7 @@ import { enviarFila, usePendentes } from '@/lib/fila-envio';
 import { contarNaoLidas } from '@/lib/notificacoes';
 import { useSessao } from '@/lib/sessao';
 import { lerTreinoAtivo, type TreinoAtivo } from '@/lib/treino-ativo';
+import { useEspacoAbas } from '@/components/barra-abas';
 
 // Tela "Hoje" (visual novo): bloco verde no topo com o treino do dia e a barra "Começar treino",
 // depois a semana em quadradinhos, sequência e recorde, e o que dá para fazer por conta própria.
@@ -41,6 +42,7 @@ function IconeSino({ cor }: { cor: string }) {
 }
 
 export default function Hoje() {
+  const espacoAbas = useEspacoAbas();
   const { perfil } = useSessao();
   const dados = useDadosAluno();
   const pendentes = usePendentes();
@@ -86,7 +88,7 @@ export default function Hoje() {
   return (
     <View style={estilos.tela}>
       <ScrollView
-        contentContainerStyle={estilos.conteudo}
+        contentContainerStyle={[estilos.conteudo, { paddingBottom: espacoAbas }]}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={false} onRefresh={dados.recarregar} tintColor={Cores.verdeTexto} />}>
         {/* ===== Bloco do topo ===== */}
@@ -296,7 +298,7 @@ export default function Hoje() {
               </Texto>
               <Texto variante="legenda">
                 {dados.treinosNaSemana} {dados.treinosNaSemana === 1 ? 'treino' : 'treinos'}
-                {diasComTreino > 0 && diasComTreino !== dados.treinosNaSemana ? ` em ${diasComTreino} dias` : ''} · meta {META_SEMANAL}
+                {diasComTreino > 0 && diasComTreino !== dados.treinosNaSemana ? ` em ${diasComTreino} ${diasComTreino === 1 ? "dia" : "dias"}` : ''} · meta {META_SEMANAL}
               </Texto>
             </View>
             <View style={estilos.semana}>

@@ -9,6 +9,7 @@ import { Cores, Espaco, Raio } from '@/constants/theme';
 import { textoKg, textoQuando, useDadosAluno } from '@/lib/dados';
 import { listarConquistas, type Conquista } from '@/lib/conquistas';
 import { useEvolucao } from '@/lib/evolucao';
+import { useEspacoAbas } from '@/components/barra-abas';
 
 // Aba "Evolução": resumo do mês, gráfico de carga por exercício e recordes.
 
@@ -17,6 +18,7 @@ function dataCurta(d: Date) {
 }
 
 export default function Evolucao() {
+  const espacoAbas = useEspacoAbas();
   const [conquistas, setConquistas] = useState<Conquista[]>([]);
   useFocusEffect(
     useCallback(() => {
@@ -36,7 +38,7 @@ export default function Evolucao() {
   return (
     <SafeAreaView style={estilos.tela} edges={['top']}>
       <ScrollView
-        contentContainerStyle={estilos.conteudo}
+        contentContainerStyle={[estilos.conteudo, { paddingBottom: espacoAbas }]}
         refreshControl={<RefreshControl refreshing={false} onRefresh={evo.recarregar} tintColor={Cores.verdeTexto} />}>
         <Texto variante="titulo" style={{ paddingTop: Espaco.sm }}>
           Evolução

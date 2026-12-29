@@ -9,17 +9,19 @@ import { resumoTreino, textoQuando, useDadosAluno } from '@/lib/dados';
 import { rotaPorContaPropria } from '@/lib/dados';
 import { AtalhosConversa } from '@/components/atalhos-conversa';
 import { Botao } from '@/components/botao';
+import { useEspacoAbas } from '@/components/barra-abas';
 
 // Aba "Treinar": os treinos do plano (qualquer um pode ser iniciado a qualquer hora)
 // e "Por conta própria" com todas as modalidades, nenhuma escondida.
 
 export default function Treinar() {
+  const espacoAbas = useEspacoAbas();
   const dados = useDadosAluno();
 
   return (
     <SafeAreaView style={estilos.tela} edges={['top']}>
       <ScrollView
-        contentContainerStyle={estilos.conteudo}
+        contentContainerStyle={[estilos.conteudo, { paddingBottom: espacoAbas }]}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={false} onRefresh={dados.recarregar} tintColor={Cores.verdeTexto} />}>
         <Texto variante="titulo" style={{ paddingTop: Espaco.sm }}>

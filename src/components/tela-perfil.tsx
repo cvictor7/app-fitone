@@ -7,6 +7,7 @@ import { Texto } from '@/components/texto';
 import { Cores, Espaco, Fontes, PodeTrocarTema, Raio, TemaAtual, trocarTema, type Tema } from '@/constants/theme';
 import { useDadosAluno } from '@/lib/dados';
 import { useSessao } from '@/lib/sessao';
+import { useEspacoAbas } from '@/components/barra-abas';
 
 // Aba "Perfil" (aluno, personal e admin): editar perfil, privacidade, sair, excluir conta.
 
@@ -18,6 +19,7 @@ function iniciais(nome: string) {
 }
 
 export function TelaPerfil() {
+  const espacoAbas = useEspacoAbas();
   const { perfil, sessao, papel, sair } = useSessao();
   const { plano } = useDadosAluno();
   const equipe = papel === 'personal' || papel === 'admin';
@@ -60,7 +62,7 @@ export function TelaPerfil() {
 
   return (
     <SafeAreaView style={estilos.tela} edges={['top']}>
-      <ScrollView contentContainerStyle={estilos.conteudo}>
+      <ScrollView contentContainerStyle={[estilos.conteudo, { paddingBottom: espacoAbas }]}>
         <Pressable onPress={itens[0].abrir} style={estilos.cabecalho}>
           <View style={estilos.avatar}>
             <Texto variante="titulo" cor={Cores.preto}>
