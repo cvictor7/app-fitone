@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View, Platform } from 'react-native';
 import { SafeAreaView } from '@/lib/area-segura';
 
 import { IconeSeta } from '@/components/icones';
@@ -129,6 +129,13 @@ export function TelaPerfil() {
           <Texto variante="corpo">Sair</Texto>
         </Pressable>
 
+        {Platform.OS === 'web' ? (
+          <Pressable onPress={() => router.push('/diagnostico')} style={{ alignSelf: 'center' }}>
+            <Texto variante="legenda" cor={Cores.textoApagado}>
+              Diagnóstico da tela
+            </Texto>
+          </Pressable>
+        ) : null}
         <Pressable onPress={() => router.push('/excluir-conta')} style={{ alignSelf: 'center' }}>
           <Texto variante="legenda" cor={Cores.perigo}>
             Excluir minha conta

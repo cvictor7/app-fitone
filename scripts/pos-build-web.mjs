@@ -30,6 +30,8 @@ const extras = `
     <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
   `;
 if (!html.includes('rel="manifest"')) html = html.replace('</head>', `${extras}</head>`);
+// versão (data do build) para conferir se o celular já pegou a atualização
+html = html.replace('</head>', `<script>window.__VERSAO='${new Date().toLocaleString('pt-BR', { timeZone: 'America/Manaus', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}'</script></head>`);
 if (!html.includes('id="abertura"'))
   html = html.replace('<body>', '<body>\n    <div id="abertura"><img src="/icones/icone-192.png" alt="" /></div>');
 writeFileSync(arquivo, html);
