@@ -29,6 +29,7 @@ function lerMedidas() {
     html: `${document.documentElement.clientHeight}`,
     root: root ? `${Math.round(root.top)} até ${Math.round(root.bottom)}` : '?',
     env: `topo ${envTop} · baixo ${envBottom}`,
+    falta: document.documentElement.style.getPropertyValue('--falta') || '0px',
     instalado: String(window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true),
     sistema: navigator.userAgent.replace(/^Mozilla\/5\.0 \(/, '').slice(0, 70),
   };

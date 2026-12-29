@@ -28,13 +28,14 @@ function medir(): Medidas {
     right: parseFloat(c.paddingRight) || 0,
   };
   d.remove();
-  // App instalado no iPhone: em algumas versões do iOS a tela do app já termina acima da barrinha
-  // de baixo (a altura da janela é menor que a da tela). Aí essa parte já foi descontada.
+  // Se o app não chega até o fim da tela (iPhone instalado, ver pos-build-web.mjs), a barrinha
+  // de baixo já fica fora dele: desconta o que falta entre o fim do app e o fim da tela.
   try {
     const instalado = window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
-    if (instalado && window.innerHeight > window.innerWidth) {
-      const sobra = Math.max(0, window.screen.height - window.innerHeight);
-      m.bottom = Math.max(0, m.bottom - sobra);
+    const raiz = document.getElementById('root')?.getBoundingClientRect();
+    if (instalado && raiz && window.innerHeight > window.innerWidth) {
+      const falta = Math.max(0, window.screen.height - raiz.bottom);
+      m.bottom = Math.max(0, m.bottom - falta);
     }
   } catch {
     // sem essas informações: usa a medida do navegador
