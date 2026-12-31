@@ -28,18 +28,6 @@ function medir(): Medidas {
     right: parseFloat(c.paddingRight) || 0,
   };
   d.remove();
-  // Se o app não chega até o fim da tela (iPhone instalado, ver pos-build-web.mjs), a barrinha
-  // de baixo já fica fora dele: desconta o que falta entre o fim do app e o fim da tela.
-  try {
-    const instalado = window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
-    const raiz = document.getElementById('root')?.getBoundingClientRect();
-    if (instalado && raiz && window.innerHeight > window.innerWidth) {
-      const falta = Math.max(0, window.screen.height - raiz.bottom);
-      m.bottom = Math.max(0, m.bottom - falta);
-    }
-  } catch {
-    // sem essas informações: usa a medida do navegador
-  }
   return m;
 }
 
